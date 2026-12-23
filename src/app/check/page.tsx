@@ -1,4 +1,6 @@
-import { search, report, board } from "@/lib/research";
+import { Picker } from "./picker";
+import { packs } from "@/lib/game";
+import { report } from "@/lib/research";
 import { compareUrl, blind } from "@/lib/game";
 import { edition } from "@/lib/data";
 import { meta } from "@/lib/meta";
@@ -22,7 +24,7 @@ export default async function Page({
   }>;
 }) {
   const { a, b, c = "", left = "", right = "" } = await searchParams;
-  const { week } = await edition();
+  const { week, cats, error } = await edition();
   async function form() {
     try {
       if (a && b) {
@@ -49,45 +51,7 @@ export default async function Page({
           </>
         );
       }
-      if (left || right) {
-        const lists = await Promise.all([search(left), search(right)]);
-        if (lists.some((l) => !l.length))
-          return (
-            <p>검색 결과가 없습니다. 다른 이름이나 키워드를 입력해 주세요.</p>
-          );
-        return (
-          <form action="/check">
-            <div className="split">
-              {lists.map((list, i) => (
-                <fieldset key={i}>
-                  <legend>{i ? right : left} 후보</legend>
-                  {list.map((b) => (
-                    <label key={b.id}>
-                      <input
-                        required
-                        type="radio"
-                        name={i ? "b" : "a"}
-                        value={b.id}
-                      />
-                      {b.name}
-                    </label>
-                  ))}
-                </fieldset>
-              ))}
-            </div>
-            <button className="btn red">순위 가리고 대결 시작 →</button>
-          </form>
-        );
-      }
-      const { featured, x, y } = await board();
-      return (
-        <>
-          <a className="go" href={blind(x.id, y.id, featured.key)}>
-            예시로 시작 · {x.name} vs {y.name} →
-          </a>
-          <Proof week={week} cat={featured.key} />
-        </>
-      );
+      return null;
     } catch (e) {
       return <Problem error={reason(e)} />;
     }
@@ -100,22 +64,34 @@ export default async function Page({
         같은 분야에서 측정된 두 후보를 고르세요. 먼저 예상한 뒤 순위와 근거를
         공개합니다.
       </p>
-      <form className="searchPair" action="/check">
-        {["left", "right"].map((k, i) => (
-          <input
-            key={k}
-            name={k}
-            required
-            minLength={2}
-            maxLength={100}
-            defaultValue={i ? right : left}
-            aria-label={i ? "두 번째 후보" : "첫 번째 후보"}
-            placeholder={i ? "예) 무신사" : "예) 쿠팡"}
-          />
-        ))}
-        <button className="btn red">후보 검색</button>
-      </form>
-      {await form()}
+      {error ? (
+        <Problem error={error} />
+      ) : a && b ? (
+        <>
+          {await form()}
+          <a className="go" href="/check">
+            다른 후보 검색 →
+          </a>
+        </>
+      ) : (
+        <Picker left={left} right={right}>
+          <h2>지금 바로 검증하는 인기 매치업</h2>
+          <div className="quick">
+            {packs(cats).map((t) => {
+              const cat = t.cats[0],
+                [x, y] = cat.leaders;
+              return (
+                <div key={cat.key}>
+                  <a className="matchChip" href={blind(x.id, y.id, cat.key)}>
+                    {x.name} vs {y.name} →
+                  </a>
+                  <Proof week={week} cat={cat.key} />
+                </div>
+              );
+            })}
+          </div>
+        </Picker>
+      )}
     </section>
   );
 }

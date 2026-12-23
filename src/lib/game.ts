@@ -289,3 +289,50 @@ export function families(models: Evidence["models"]) {
     .map((v) => ({ ...v, rate: v.hits / v.total }))
     .sort((a, b) => b.rate - a.rate);
 }
+
+export function searchOrder(query: string, name: string, leader: boolean) {
+  const clean = (s: string) =>
+    s.normalize("NFKC").toLowerCase().replace(/\s/g, "");
+  const n = clean(name);
+  if (n === clean(query)) return 0;
+  const product =
+    /\d+\s*(ea|kg|g|ml|개|팩|매|입)|세트|\d{4,}/i.test(name) || n.length > 10;
+  return (
+    (product ? 10000 : 0) +
+    Math.ceil(n.length / 3) * 100 +
+    (leader ? 0 : 50) +
+    n.length
+  );
+}
+export type Choice = {
+  id: string;
+  name: string;
+  category: string;
+  key: string;
+};
+export function distinctFindings<T extends { id: string; key: string }>(
+  groups: T[][],
+) {
+  let best: T[] = [];
+  let quality = -1;
+  function visit(i: number, chosen: T[]) {
+    if (i === groups.length) {
+      const score = chosen.length * 10 + new Set(chosen.map((v) => v.key)).size;
+      if (score > quality) {
+        best = chosen;
+        quality = score;
+      }
+      return;
+    }
+    const seen = new Set<string>();
+    for (const item of groups[i]) {
+      if (chosen.some((v) => v.id === item.id) || seen.has(item.id)) continue;
+      seen.add(item.id);
+      visit(i + 1, [...chosen, item]);
+      if (quality === groups.length * 11) return;
+    }
+    visit(i + 1, chosen);
+  }
+  visit(0, []);
+  return best;
+}

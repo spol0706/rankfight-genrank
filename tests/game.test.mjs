@@ -176,3 +176,25 @@ test("비교 링크는 검색 후보와 분야를 보존", () => {
   const url = new URL(compareUrl("a", "b", "a&b"), "https://example.org");
   assert.equal(url.searchParams.get("c"), "a&b");
 });
+
+import { searchOrder, distinctFindings } from "../src/lib/game.ts";
+test("정확한 상호를 우선하고 단위가 붙은 상품은 뒤로 정렬", () => {
+  const names = [
+    "쿠팡 500g 세트",
+    "쿠팡 글로벌",
+    "쿠팡",
+    "쿠팡 낚시대 59000EA",
+  ];
+  names.sort(
+    (a, b) => searchOrder("쿠팡", a, false) - searchOrder("쿠팡", b, false),
+  );
+  assert.deepEqual(names.slice(0, 2), ["쿠팡", "쿠팡 글로벌"]);
+});
+test("세 발견에서 브랜드 중복을 피하고 분야 다양성을 우선", () => {
+  const a = { id: "a", key: "food" },
+    b = { id: "b", key: "food" },
+    c = { id: "c", key: "life" },
+    d = { id: "d", key: "tech" };
+  assert.deepEqual(distinctFindings([[a], [a, b, c], [d]]), [a, c, d]);
+  assert.deepEqual(distinctFindings([[a], [a], [a]]), [a]);
+});

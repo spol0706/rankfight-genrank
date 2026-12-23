@@ -523,3 +523,81 @@
     font-size: clamp(48px, 6.2vw, 73px);
   }
 }
+
+.picker input {
+  width: 100%;
+  border: 1px solid;
+  padding: 12px;
+  background: white;
+  border-radius: 5px;
+  font-size: 16px;
+}
+.picker label {
+  font-weight: 800;
+}
+.options button,
+.quick > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  border-bottom: 1px solid #ccc7bc;
+  text-align: left;
+  padding: 8px 0;
+  min-height: 48px;
+}
+.options button:hover,
+.chosen {
+  color: #a62a15;
+}
+.options span {
+  max-width: 47%;
+  font-size: 13px;
+  color: #565248;
+  text-align: right;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chips b {
+  width: 100%;
+}
+.chips button,
+.matchChip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid;
+  border-radius: 24px;
+  background: #fffdf7;
+  font-weight: 700;
+}
+.paper a.matchChip {
+  text-decoration: none;
+}
+.chips button:hover,
+.matchChip:hover {
+  background: var(--ink);
+  color: white;
+}
+.chosen,
+.options .more {
+  min-height: 44px;
+  font-weight: 700;
+}
+@media (max-width: 800px) {
+  .quick > div {
+    align-items: start;
+    flex-direction: column;
+    gap: 0;
+  }
+  .picker .split {
+    gap: 8px;
+  }
+  .picker h2 {
+    font-size: 21px;
+  }
+}

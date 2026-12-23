@@ -11,6 +11,23 @@ export function reason(e: unknown) {
 const memory = new Map<string, { until: number; data: unknown }>();
 const pending = new Map<string, Promise<unknown>>();
 const weekTTL = 86400 * 14;
+export async function peek<T>(
+  path: string,
+  week: string,
+): Promise<T | undefined> {
+  const id = createHash("sha256")
+    .update(week + ":" + path)
+    .digest("hex");
+  const hit = memory.get(id);
+  if (hit && hit.until > Date.now()) return hit.data as T;
+  if (!process.env.VERCEL)
+    try {
+      const entry = JSON.parse(
+        await readFile(".cache/" + id + ".json", "utf8"),
+      );
+      if (entry.until > Date.now()) return entry.data;
+    } catch {}
+}
 export async function api<T>(path: string, week = "runs"): Promise<T> {
   const key = process.env.GENRANK_API_KEY?.trim();
   if (!key)

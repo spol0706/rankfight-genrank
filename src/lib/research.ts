@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
-import { api, Issue, reason } from "./genrank-cache";
-import { edition, highlights, today } from "./data";
+import { distinctFindings, searchOrder } from "./game";
+import { api, Issue, reason, peek } from "./genrank-cache";
+import { edition, highlights, today, roster } from "./data";
 import {
   Brand,
   Category,
@@ -69,6 +70,9 @@ function segment(id: string) {
 export const profile = cache(async (id: string) => {
   const week = await current();
   const d = await api<Profile>("entities/" + segment(id) + "/overview", week);
+  return cleanProfile(d, week);
+});
+function cleanProfile(d: Profile, week: string) {
   if (!d.entity?.name || !popular(d.entity.name))
     throw new Issue("비교할 수 없는 후보입니다.");
   const last = d.runs?.find(
@@ -88,7 +92,7 @@ export const profile = cache(async (id: string) => {
     sources: (d.sources ?? []).filter((s) => s.domain && s.answers > 0),
     trend: d.trend ?? [],
   };
-});
+}
 export const answer = cache(async (slug: string) => {
   const week = await current();
   const d = await api<Answer>("questions/" + segment(slug) + "/results", week);
@@ -115,12 +119,39 @@ export async function search(q: string) {
     throw new Issue(
       "검색어를 각각 2~100자로 입력해 주세요. 민감한 주제는 제외됩니다.",
     );
-  const d = await api<{ entities: Identity[] }>(
+  const d = await api<{ entities: (Identity & { categories: Category[] })[] }>(
     "entities/search?q=" + enc(q.trim()) + "&limit=10",
     await current(),
   );
+  const { cats } = await edition();
   return d.entities
     .filter((b) => b.name && popular(b.name))
+    .map((b) => {
+      const leader = cats.find((c) => c.leaders.some((x) => x.id === b.id));
+      const cat =
+        b.categories
+          ?.filter(allowedCategory)
+          .find((c) => cats.some((x) => x.key === c.key)) ?? leader;
+      return {
+        name: b.name,
+        id: b.id,
+        key: cat?.key ?? "",
+        category: cat?.name_ko ?? "분야 미분류",
+        order: searchOrder(q, b.name, !!leader),
+      };
+    })
+    .sort((a, b) => a.order - b.order || a.name.localeCompare(b.name, "ko"))
+    .map(({ id, name, key, category }) => ({ id, name, key, category }));
+}
+export async function rivals(id: string, key: string) {
+  const { cats, week } = await edition();
+  const cat = cats.find((c) => c.key === key);
+  if (!cat) return [];
+  const list = await roster(cat, week);
+  return list
+    .filter((b) => b.id !== id)
+    .slice(0, 3)
+    .map(({ id, name }) => ({ id, name, key, category: cat.name_ko }))
     .sort((a, b) => a.name.localeCompare(b.name, "ko"));
 }
 export const report = cache(async (a: string, b: string, c: string) => {
@@ -157,10 +188,39 @@ export const board = cache(async () => {
   const featured = shuffle(themes, seeded(today()))[0]?.cats[0];
   if (!featured) throw new Issue("대결 후보가 부족합니다.");
   const [x, y] = featured.leaders;
+  const weekly = await highlights(cats, week).catch((e) => reason(e));
+  const pool = themes.flatMap((t, i) => {
+    const cat = t.cats[0];
+    const rows = typeof weekly === "string" ? cat.leaders : weekly.lists[i];
+    return rows.map((b) => ({
+      id: b.id,
+      key: cat.key,
+      other: rows.find((v) => v.id !== b.id),
+    }));
+  });
+  const unique = [
+    ...new Map(pool.filter((v) => v.other).map((v) => [v.id, v])).values(),
+  ];
+  const seeds = shuffle(themes, seeded(week))
+    .map((t) => t.cats[0].leaders[0].id)
+    .slice(0, 2);
   const profiles = (
-    await Promise.all([x, y].map((b) => profile(b.id).catch(() => null)))
-  ).filter((p) => p !== null);
-  const spread = profiles
+    await Promise.all(
+      unique.map(async (v) => {
+        try {
+          const d = await peek<Profile>(
+            "entities/" + segment(v.id) + "/overview",
+            week,
+          );
+          if (!d && !seeds.includes(v.id)) return null;
+          return { ...(d ? cleanProfile(d, week) : await profile(v.id)), ...v };
+        } catch {
+          return null;
+        }
+      }),
+    )
+  ).filter((v) => v !== null);
+  const spreads = profiles
     .flatMap((p) =>
       p.questions.map((q) => {
         const rows = families(q.models),
@@ -170,15 +230,14 @@ export const board = cache(async () => {
       }),
     )
     .filter((v) => v.gap > 0)
-    .sort((a, b) => b.gap - a.gap)[0];
-  const skew = profiles
+    .sort((a, b) => b.gap - a.gap);
+  const skews = profiles
     .map((p) => ({ p, top: concentration(p.sources)[0] }))
     .filter((v) => v.top)
-    .sort((a, b) => b.top.share - a.top.share)[0];
-  const weekly = await highlights(cats, week).catch((e) => reason(e));
-  const rise =
+    .sort((a, b) => b.top.share - a.top.share);
+  const rises =
     typeof weekly === "string"
-      ? undefined
+      ? []
       : weekly.lists
           .flatMap((list, i) => {
             const middle = Math.floor(list.length / 2),
@@ -196,6 +255,29 @@ export const board = cache(async () => {
                 median,
               }));
           })
-          .sort((a, b) => b.gain - a.gain)[0];
-  return { featured, week, x, y, profiles, spread, skew, weekly, rise };
+          .sort((a, b) => b.gain - a.gain);
+  const chosen = distinctFindings([
+    spreads.map((v) => ({ id: v.p.id, key: v.p.key, type: "spread" })),
+    skews.map((v) => ({ id: v.p.id, key: v.p.key, type: "skew" })),
+    rises.map((v) => ({ id: v.b.id, key: v.key, type: "rise" })),
+  ]);
+  const selected = (type: string) => chosen.find((v) => v.type === type);
+  const spread = spreads.find((v) => v.p.id === selected("spread")?.id);
+  const skew = skews.find((v) => v.p.id === selected("skew")?.id);
+  const rise = rises.find(
+    (v) => v.b.id === selected("rise")?.id && v.key === selected("rise")?.key,
+  );
+  return {
+    featured,
+    week,
+    x,
+    y,
+    profiles,
+    spread,
+    skew,
+    weekly,
+    rise,
+    count: unique.length,
+    themeCount: themes.length,
+  };
 });

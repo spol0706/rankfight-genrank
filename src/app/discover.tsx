@@ -5,8 +5,18 @@ import { Problem } from "./problem";
 import { reason } from "@/lib/genrank-cache";
 export async function Discover() {
   try {
-    const { featured, week, x, y, spread, skew, rise, profiles } =
-      await board();
+    const {
+      featured,
+      week,
+      x,
+      y,
+      spread,
+      skew,
+      rise,
+      profiles,
+      count,
+      themeCount,
+    } = await board();
     const entries = [
       {
         title: "모델별 언급률 차이",
@@ -55,14 +65,18 @@ export async function Discover() {
       <section className="discover">
         <h2>오늘의 AI 반전 발견</h2>
         <p>
-          오늘의 후보 중 {profiles.length}개 브랜드에서 가장 큰 모델별 언급률
-          차이와 단일 출처 비중을 찾았습니다. 상승 폭은 테마별 대표 분야에서
-          비교합니다.
+          테마 {themeCount}개 대표 분야 · 상위 {count}개 브랜드 분석 · 모델과
+          출처는 상세 기록이 있는 {profiles.length}개 기준
         </p>
         <div className="findings">
           {entries.map(({ title, b, body }, i) => {
-            const key = i === 2 && rise ? rise.key : featured.key;
-            const other = i === 2 && rise ? rise.other : b?.id === x.id ? y : x;
+            const subject = i === 0 ? spread?.p : skew?.p;
+            const key =
+              i === 2 && rise ? rise.key : (subject?.key ?? featured.key);
+            const other =
+              i === 2 && rise
+                ? rise.other
+                : (subject?.other ?? (b?.id === x.id ? y : x));
             return (
               <article key={title}>
                 <h3>{title}</h3>
