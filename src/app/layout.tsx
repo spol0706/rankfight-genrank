@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./v2.css";
+import "./v3.css";
 import { Sound } from "./records";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "pretendard/dist/web/variable/pretendardvariable.css";
@@ -29,6 +30,9 @@ export default async function Layout({
                 <Trophy size={18} />
                 최고 연승 <Best />
               </a>
+              <a className="deskCheck" href="/check">
+                후보 검색
+              </a>
               <Sound />
               <Help>
                 <HelpCircle size={19} />
@@ -47,6 +51,12 @@ export default async function Layout({
           </div>
           AI가 추천한 순위는 품질이나 판매 순위가 아닙니다.
         </footer>
+        <nav className="dock">
+          <a href="/">홈</a>
+          <a href="/check">후보 검색</a>
+          <a href="/daily">오늘의 5문제</a>
+          <a href="/stats">내 전적</a>
+        </nav>
       </body>
     </html>
   );

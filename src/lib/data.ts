@@ -114,17 +114,19 @@ export async function roster(cat: Category, week: string) {
 }
 export async function question(cat: Category, week: string) {
   try {
-    const data = await api<{ questions: { status: string; text: string }[] }>(
+    const data = await api<{
+      questions: { slug: string; status: string; text: string }[];
+    }>(
       "categories/" + encodeURIComponent(cat.key) + "/questions?limit=20",
       week,
     );
     return (
       data.questions.find(
         (q) => q.status === "active" && q.text && safeText(q.text),
-      )?.text ?? ""
+      ) ?? null
     );
   } catch {
-    return "";
+    return null;
   }
 }
 export async function highlights(cats: Category[], week: string) {
@@ -145,6 +147,7 @@ export async function highlights(cats: Category[], week: string) {
         up.push({ brand: b, key: cat.key, gain: b.trend[0] - b.rank });
   });
   return {
+    lists,
     close: close.sort((a, b) => a.gap - b.gap).slice(0, 3),
     up: up
       .sort((a, b) => b.gain - a.gain)
@@ -232,7 +235,12 @@ export async function deck(
   };
 }
 type Overview = {
-  questions: { text: string; status: string; models: Evidence["models"] }[];
+  questions: {
+    slug: string;
+    text: string;
+    status: string;
+    models: Evidence["models"];
+  }[];
   sources: { domain: string; answers: number }[];
 };
 export async function detail(
@@ -260,6 +268,7 @@ export async function detail(
         q.models?.some((m) => m.mentions > 0),
     )
     .map((q) => ({
+      slug: q.slug,
       question: q.text,
       source: cite ? cite.domain + " · " + cite.answers + "개 답변" : "",
       models: q.models

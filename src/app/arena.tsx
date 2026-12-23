@@ -14,9 +14,21 @@ import {
   Brand,
 } from "@/lib/game";
 import { ArrowRight } from "lucide-react";
+import { compareUrl, questionUrl } from "@/lib/game";
+import { BrandLink, Proof } from "./proof";
 import { Share } from "./share";
 import { playTone, record, useTier } from "./records";
 
+function ReportLink({ m }: { m: Match }) {
+  return (
+    <a
+      className="go reportLink"
+      href={compareUrl(m.pair[0].id, m.pair[1].id, m.key)}
+    >
+      두 브랜드 근거·비교 리포트 보기 →
+    </a>
+  );
+}
 function Links({ m }: { m: Match }) {
   return (
     <div className="links">
@@ -193,12 +205,14 @@ function Results({
   daily,
   mode,
   best,
+  week,
 }: {
   log: Entry[];
   day: string;
   daily: boolean;
   mode: string;
   best: number;
+  week: string;
 }) {
   const tier = useTier();
   const score = log.filter((e) => e.hit).length;
@@ -238,6 +252,7 @@ function Results({
           <span key={i}>{e.hit ? "■" : "□"}</span>
         ))}
       </div>
+      <ReportLink m={final} />
       <Share
         day={day}
         tier={tier}
@@ -281,7 +296,14 @@ function Results({
                 .join(" vs ")}
             </p>
           )}
+          <div>
+            {m.pair.map((b) => (
+              <BrandLink key={b.id} b={b} />
+            ))}{" "}
+            <Proof week={week} cat={m.key} />
+          </div>
           <Links m={m} />
+          <ReportLink m={m} />
         </div>
       ))}
     </section>
@@ -409,9 +431,17 @@ export default function Arena({
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   });
-  if (done) return <Results {...{ log, day, daily, mode, best }} />;
+  if (done) return <Results {...{ log, day, daily, mode, best, week }} />;
   const question =
     evidence?.entries.find(Boolean)?.question || m.name + " 관련 질문 종합";
+  const qslug = evidence?.entries.find(Boolean)?.slug;
+  const linked = qslug ? (
+    <a className="inside" href={questionUrl(qslug)}>
+      {question}
+    </a>
+  ) : (
+    question
+  );
   const [a, b] = m.pair,
     portion = (a.score / (a.score + b.score)) * 100;
   return (
@@ -481,7 +511,18 @@ export default function Arena({
         <b>
           {m.name} · {m.kind}
         </b>
-        　{question}
+        　{linked}
+      </div>
+      <div className="roundSources">
+        <Proof week={week} cat={m.key} />
+        {m.pair.map((b) => (
+          <span key={b.id}>
+            <BrandLink b={b} />
+            <a href={original("e", b.slug)} target="_blank" rel="noreferrer">
+              원문 ↗
+            </a>
+          </span>
+        ))}
       </div>
       <div className="cards" key={n - Number(shown)}>
         {m.pair.map((brand, i) => {
@@ -563,6 +604,7 @@ export default function Arena({
                   "계단 상승"
                 : "점수 차 " + m.gap.toFixed(1) + "점"}
             </b>
+            <ReportLink m={m} />
             <button className="btn red" onClick={next}>
               {last ? "결과 보기" : "다음 문제"}
               <ArrowRight />
@@ -600,12 +642,19 @@ export default function Arena({
                 <>
                   {evidence.entries.map((e, i) => (
                     <div key={i}>
-                      {i ? "B" : "A"} · {e?.question}
+                      {i ? "B" : "A"} ·{" "}
+                      {e?.slug ? (
+                        <a className="inside" href={questionUrl(e.slug)}>
+                          {e.question}
+                        </a>
+                      ) : (
+                        e?.question
+                      )}
                     </div>
                   ))}
                 </>
               ) : (
-                question
+                linked
               )}
               <Links m={m} />
             </div>

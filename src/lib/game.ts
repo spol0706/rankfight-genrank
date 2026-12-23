@@ -22,7 +22,7 @@ export type Match = {
   gap: number;
 };
 export const source = "https://www.genrank.com/ko-kr";
-export function original(type: "c" | "e", key: string) {
+export function original(type: "c" | "e" | "q", key: string) {
   return key ? source + "/" + type + "/" + encodeURIComponent(key) : source;
 }
 export function seeded(day: string) {
@@ -218,6 +218,7 @@ export function relevant(name: string, text: string) {
   return !rule || rule[1].test(text);
 }
 export type Evidence = {
+  slug?: string;
   question: string;
   source: string;
   models: { model_id: string; mentions: number; trials: number }[];
@@ -248,4 +249,43 @@ export function selectEvidence(lists: Evidence[][]) {
   return same
     ? [same, lists[1].find((b) => b.question === same.question)]
     : lists.map((list) => list[0]);
+}
+export function compareUrl(a: string, b: string, c: string) {
+  return "/compare?" + new URLSearchParams({ a, b, c }).toString();
+}
+export function entityUrl(id: string) {
+  return "/e/" + encodeURIComponent(id);
+}
+export function questionUrl(slug: string) {
+  return "/q/" + encodeURIComponent(slug);
+}
+export function concentration<T extends { answers: number }>(sources: T[]) {
+  const total = sources.reduce((n, s) => n + Math.max(0, s.answers || 0), 0);
+  return total
+    ? sources
+        .slice()
+        .sort((a, b) => b.answers - a.answers)
+        .map((s) => ({ ...s, share: (s.answers * 100) / total }))
+    : [];
+}
+
+export function blind(a: string, b: string, c = "") {
+  return "/check?" + new URLSearchParams({ a, b, c });
+}
+export function families(models: Evidence["models"]) {
+  const groups = new Map<
+    string,
+    { name: string; hits: number; total: number }
+  >();
+  for (const m of models ?? []) {
+    if (!(m.trials > 0) || !Number.isFinite(m.mentions)) continue;
+    const name = modelName(m.model_id),
+      v = groups.get(name) ?? { name, hits: 0, total: 0 };
+    v.hits += m.mentions;
+    v.total += m.trials;
+    groups.set(name, v);
+  }
+  return [...groups.values()]
+    .map((v) => ({ ...v, rate: v.hits / v.total }))
+    .sort((a, b) => b.rate - a.rate);
 }

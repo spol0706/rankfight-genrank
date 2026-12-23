@@ -1,5 +1,4 @@
 import {
-  ArrowUpRight,
   CalendarDays,
   Infinity as Loop,
   TrendingUp,
@@ -11,21 +10,26 @@ import {
   Coffee,
   Clapperboard,
 } from "lucide-react";
-import { edition, today, highlights } from "@/lib/data";
+import { board } from "@/lib/research";
+import { Discover, Example } from "./discover";
+import { BrandLink, Proof } from "./proof";
+import { edition, today } from "@/lib/data";
 import { meta } from "@/lib/meta";
 import { Problem } from "./problem";
 import { reason } from "@/lib/genrank-cache";
-import { brandLabel, packs, Category } from "@/lib/game";
+import { packs, shuffle, seeded } from "@/lib/game";
 import { Strip } from "./records";
 
 export const metadata = meta(
   "AI 추천 브랜드 대결",
-  "AI 추천 순위를 맞히세요. 오늘의 5문제, 무한 연승, 주간 급상승과 테마별 대결.",
+  "오늘 밤 살 제품, 여행지, 앱을 고르기 전 1분 블라인드 테스트로 내 예상과 AI 추천 순위, 인용 출처를 비교하세요.",
   "/",
 );
-async function Weekly({ cats, week }: { cats: Category[]; week: string }) {
+async function Weekly({ week }: { week: string }) {
   try {
-    const { close, up } = await highlights(cats, week);
+    const { weekly } = await board();
+    if (typeof weekly === "string") return <Problem error={weekly} />;
+    const { close, up } = weekly;
     return (
       <div className="columns">
         <div>
@@ -35,28 +39,30 @@ async function Weekly({ cats, week }: { cats: Category[]; week: string }) {
           </h2>
           {!close.length && <p>비교할 점수가 없습니다.</p>}
           {close.map((m, i) => (
-            <a
-              className="line"
-              key={i}
-              href={
-                "/play/" +
-                encodeURIComponent(m.key) +
-                "?" +
-                new URLSearchParams({
-                  match: m.pair
-                    .map((b) => b.id)
-                    .sort()
-                    .join(","),
-                })
-              }
-            >
-              <i>0{i + 1}</i>
-              <span>
-                {m.pair.map((b) => brandLabel(b.name)[0]).join(" vs ")}
-              </span>
-              <b>{m.gap.toFixed(1)}점 차</b>
-              <ArrowUpRight size={16} />
-            </a>
+            <article className="weeklyRow" key={i}>
+              <div>
+                {m.pair.map((b) => (
+                  <BrandLink key={b.id} b={b} />
+                ))}
+              </div>
+              <Proof week={week} cat={m.key} />
+              <a
+                className="go"
+                href={
+                  "/play/" +
+                  encodeURIComponent(m.key) +
+                  "?" +
+                  new URLSearchParams({
+                    match: m.pair
+                      .map((b) => b.id)
+                      .sort()
+                      .join(","),
+                  })
+                }
+              >
+                {m.gap.toFixed(1)}점 차 · 대결 →
+              </a>
+            </article>
           ))}
         </div>
         <div>
@@ -72,16 +78,13 @@ async function Weekly({ cats, week }: { cats: Category[]; week: string }) {
           )}
           {!up.length && <p>4주간 상승한 기록이 없습니다.</p>}
           {up.map(({ brand, key, gain }, i) => (
-            <a
-              className="line"
-              key={brand.id}
-              href={"/c/" + encodeURIComponent(key)}
-            >
-              <i>0{i + 1}</i>
-              <span>{brandLabel(brand.name)[0]}</span>
-              <b>▲ {gain}계단</b>
-              <ArrowUpRight size={16} />
-            </a>
+            <article className="weeklyRow" key={brand.id}>
+              <BrandLink b={brand} />
+              <Proof week={week} b={brand} />
+              <a className="go" href={"/c/" + encodeURIComponent(key)}>
+                ▲ {gain}계단 · 기록 →
+              </a>
+            </article>
           ))}
         </div>
       </div>
@@ -113,9 +116,15 @@ export default async function Home() {
             <br />
             <em>누가 더 높을까?</em>
           </h1>
-          <p>두 브랜드 중 AI 추천 순위가 더 높은 쪽을 고르세요.</p>
+          <p>
+            오늘 밤 뭘 살지, 어디 갈지, 어떤 앱을 쓸지 고민될 때<br />
+            1분 안에 내 예상과 AI 추천의 차이를 확인하세요.
+          </p>
+          <a className="btn red try" href="/check">
+            두 후보 검색하고 블라인드 검증 →
+          </a>
           <div className="actions">
-            <a href="/daily" className="btn red">
+            <a href="/daily" className="btn">
               <CalendarDays />
               오늘의 5문제
             </a>
@@ -141,31 +150,36 @@ export default async function Home() {
               <h2>테마 팩</h2>
               <small>PICK YOUR FIGHT</small>
             </div>
-            <div className="packgrid">
-              {packs(cats).map((p) => {
-                const Icon = icons[p.slug];
+            <div className="packIndex">
+              {shuffle(packs(cats), seeded(day)).map((p, i) => {
+                const Icon = icons[p.slug],
+                  cat = p.cats[0];
                 return (
-                  <a key={p.slug} href={"/pack/" + p.slug}>
+                  <article key={p.slug}>
+                    <small>{i ? "0" + i : "TODAY"}</small>
                     <h3>
-                      <Icon size={21} />
+                      <Icon size={20} />
                       {p.title}
                     </h3>
-                    <p>
-                      {brandLabel(p.cats[0].leaders[0].name)[0]} <i>VS</i>{" "}
-                      {brandLabel(p.cats[0].leaders[1].name)[0]}
-                    </p>
                     <div>
-                      카테고리 {p.cats.length}개 <b>플레이 →</b>
+                      <BrandLink b={cat.leaders[0]} /> vs{" "}
+                      <BrandLink b={cat.leaders[1]} />
                     </div>
-                  </a>
+                    <Proof week={week} cat={cat.key} />
+                    <a className="go" href={"/pack/" + p.slug}>
+                      플레이 →
+                    </a>
+                  </article>
                 );
               })}
             </div>
           </section>
+          <Discover />
+          <Example />
           <section className="high">
             <h2>이번 주 대결</h2>
             <p>각 테마 대표 카테고리의 이번 주 상위 20위 이내 기준</p>
-            <Weekly cats={cats} week={week} />
+            <Weekly week={week} />
           </section>
         </>
       )}

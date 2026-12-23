@@ -1,3 +1,4 @@
+import { Discover } from "../discover";
 import { StatsPage } from "../records";
 import { today } from "@/lib/data";
 import { meta } from "@/lib/meta";
@@ -7,5 +8,10 @@ export const metadata = meta(
   "/stats",
 );
 export default function Page() {
-  return <StatsPage day={today()} />;
+  return (
+    <>
+      <StatsPage day={today()} />
+      <Discover />
+    </>
+  );
 }

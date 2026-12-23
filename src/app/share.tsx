@@ -7,15 +7,17 @@ type Card = {
   label: string;
   mark: string;
   hits: boolean[];
+  report?: string[];
 };
 function shareUrl() {
   const site = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   return (
     (site ? new URL(site).origin : window.location.origin) +
-    window.location.pathname
+    window.location.pathname +
+    (window.location.pathname === "/compare" ? window.location.search : "")
   );
 }
-async function drawCard({ day, tier, label, mark, hits }: Card) {
+async function drawCard({ day, tier, label, mark, hits, report }: Card) {
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
   canvas.height = 630;
@@ -65,33 +67,39 @@ async function drawCard({ day, tier, label, mark, hits }: Card) {
   if (gloves.naturalWidth) ctx.drawImage(gloves, 662, 143, 460, 365);
   else type("VS", 735, 410, 220, 340, red, "italic 900");
   type(label, 60, 210, 46, 570);
-  rect(58, 242, 9, 118, red);
-  type(mark, 87, 357, 144, 480, ink, "900");
-  rect(60, 391, 228, 54, ink);
-  ctx.textAlign = "center";
-  type(tier, 174, 429, 30, 202, paper);
-  ctx.textAlign = "left";
-  type(
-    hits.filter(Boolean).length + " / " + hits.length + " 정답",
-    308,
-    429,
-    30,
-    300,
-  );
-  const count = Math.min(24, hits.length),
-    size = Math.min(44, Math.floor(564 / count) - 4);
-  hits
-    .slice(-count)
-    .forEach((hit, i) =>
-      rect(
-        60 + i * (size + Math.max(4, Math.floor(size / 4))),
-        467,
-        size,
-        size,
-        hit ? green : red,
-      ),
+  if (report) {
+    report.forEach((v, i) =>
+      type(v, 60, 282 + i * 62, i % 2 ? 25 : 36, 570, i % 2 ? green : ink),
     );
-  if (count < hits.length) type("최근 24개", 60, 514, 18, 200);
+  } else {
+    rect(58, 242, 9, 118, red);
+    type(mark, 87, 357, 144, 480, ink, "900");
+    rect(60, 391, 228, 54, ink);
+    ctx.textAlign = "center";
+    type(tier, 174, 429, 30, 202, paper);
+    ctx.textAlign = "left";
+    type(
+      hits.filter(Boolean).length + " / " + hits.length + " 정답",
+      308,
+      429,
+      30,
+      300,
+    );
+    const count = Math.min(24, hits.length),
+      size = Math.min(44, Math.floor(564 / count) - 4);
+    hits
+      .slice(-count)
+      .forEach((hit, i) =>
+        rect(
+          60 + i * (size + Math.max(4, Math.floor(size / 4))),
+          467,
+          size,
+          size,
+          hit ? green : red,
+        ),
+      );
+    if (count < hits.length) type("최근 24개", 60, 514, 18, 200);
+  }
   rect(56, 531, 1088, 3);
   type(shareUrl(), 58, 583, 28, 742);
   ctx.textAlign = "right";
@@ -148,7 +156,8 @@ export function Share(card: Card) {
   async function text() {
     const value = [
       "RankFight " + card.day + " · " + card.label + " " + card.mark,
-      card.hits.map((v) => (v ? "🟩" : "🟥")).join(""),
+      card.report?.join("\n") ??
+        card.hits.map((v) => (v ? "🟩" : "🟥")).join(""),
       shareUrl() + " #GenRank",
     ].join("\n");
     try {

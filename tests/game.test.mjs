@@ -151,3 +151,28 @@ test("양측 공통 질문을 우선하며 없는 응답은 만들지 않는다"
   assert.deepEqual(selectEvidence([[x, y], [y]]), [y, y]);
   assert.deepEqual(selectEvidence([[], [y]]), [undefined, y]);
 });
+
+import { families, concentration, compareUrl } from "../src/lib/game.ts";
+test("모델 계열의 시행 수를 합산하고 0회 시행을 제외", () => {
+  const rows = families([
+    { model_id: "gpt-6", mentions: 1, trials: 2 },
+    { model_id: "openai/gpt-5", mentions: 1, trials: 6 },
+    { model_id: "claude", mentions: 0, trials: 0 },
+  ]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].rate, 0.25);
+});
+test("인용 도메인 편중도와 빈 데이터 처리", () => {
+  assert.equal(
+    concentration([
+      { domain: "a", answers: 1 },
+      { domain: "b", answers: 3 },
+    ])[0].share,
+    75,
+  );
+  assert.deepEqual(concentration([{ answers: 0 }]), []);
+});
+test("비교 링크는 검색 후보와 분야를 보존", () => {
+  const url = new URL(compareUrl("a", "b", "a&b"), "https://example.org");
+  assert.equal(url.searchParams.get("c"), "a&b");
+});
