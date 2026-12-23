@@ -1,0 +1,10 @@
+.next/
+.cache/
+node_modules/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+*.tmp
+.vercel/
+.playwright-mcp/

@@ -1,0 +1,53 @@
+import "./globals.css";
+import "./v2.css";
+import { Sound } from "./records";
+import "@fontsource/barlow-condensed/latin-800-italic.css";
+import "pretendard/dist/web/variable/pretendardvariable.css";
+import { edition } from "@/lib/data";
+import { source } from "@/lib/game";
+import { HelpCircle, Trophy } from "lucide-react";
+import { Help, Best } from "./controls";
+import { base } from "@/lib/meta";
+export const dynamic = "force-dynamic";
+export const metadata = { metadataBase: new URL(base) };
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { week } = await edition();
+  return (
+    <html lang="ko">
+      <body>
+        <header>
+          <div className="wrap flex items-center justify-between">
+            <a href="/" className="logo">
+              <i>R</i>RANK<span>FIGHT</span>
+            </a>
+            <div className="flex items-center gap-5">
+              <a href="/stats" className="recordLink flex items-center gap-2">
+                <Trophy size={18} />
+                최고 연승 <Best />
+              </a>
+              <Sound />
+              <Help>
+                <HelpCircle size={19} />
+                게임 방법
+              </Help>
+            </div>
+          </div>
+        </header>
+        <main className="wrap">{children}</main>
+        <footer className="wrap">
+          <div>
+            측정 주차 {week || "확인 불가"}　·　
+            <a href={source} target="_blank" rel="noreferrer">
+              출처: GenRank.com ↗
+            </a>
+          </div>
+          AI가 추천한 순위는 품질이나 판매 순위가 아닙니다.
+        </footer>
+      </body>
+    </html>
+  );
+}

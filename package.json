@@ -1,0 +1,30 @@
+{
+  "name": "genrank-duel",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build --webpack",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/game.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "latest",
+    "lucide-react": "latest",
+    "next": "^16.0.0",
+    "pretendard": "latest",
+    "react": "^19",
+    "react-dom": "^19",
+    "server-only": "latest"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prettier": "^3",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "type": "module"
+}
