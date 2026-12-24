@@ -218,7 +218,7 @@
   text-decoration: underline;
   font-weight: 650;
 }
-.verdict {
+.trustVerdict {
   background: var(--ink);
   color: var(--paper);
   align-self: start;
@@ -226,36 +226,36 @@
   position: sticky;
   top: 6px;
 }
-.verdict small {
+.trustVerdict small {
   color: #eddfcc;
   font-size: 17px;
 }
-.verdict h3 {
+.trustVerdict h3 {
   font-size: 30px;
   line-height: 1.1;
   margin: 10px 0;
 }
-.verdict strong {
+.trustVerdict strong {
   color: #ffa68c;
 }
-.verdict div {
+.trustVerdict div {
   margin-top: 16px;
 }
-.verdict .meter {
+.trustVerdict .trustMeter {
   height: 10px;
   background: #48473f;
   margin: 8px 0;
 }
-.meter i {
+.trustMeter i {
   display: block;
   background: #ff694e;
   height: 100%;
   transition: width 0.18s;
 }
-.verdict > div:last-of-type i {
+.trustVerdict > div:last-of-type i {
   background: #60d8aa;
 }
-.verdict p {
+.trustVerdict p {
   color: white;
 }
 .warning {
@@ -396,10 +396,10 @@ body :is(button, a, summary) {
     letter-spacing: -0.04em;
     grid-template-columns: 28% 37% 35%;
   }
-  .verdict {
+  .trustVerdict {
     padding: 16px;
   }
-  .verdict h3 {
+  .trustVerdict h3 {
     font-size: 24px;
   }
   .switches > * {

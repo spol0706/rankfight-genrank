@@ -214,7 +214,7 @@ export function Decision({
               기본값 복원 ↺
             </button>
           </div>
-          <div className="verdict">
+          <div className="trustVerdict">
             <small>MY RANK · {week} 측정</small>
             <h3 aria-live="polite">{verdict}</h3>
             {winner !== null && pair[winner].rank > pair[1 - winner].rank && (
@@ -225,7 +225,7 @@ export function Decision({
                 <b>
                   {i ? "B" : "A"} · {p.name}　원순위 {p.rank}위
                 </b>
-                <div className="meter">
+                <div className="trustMeter">
                   <i style={{ width: (result?.[i] ?? 0) + "%" }} />
                 </div>
                 {result ? result[i].toFixed(1) + "점" : "산출 불가"}
