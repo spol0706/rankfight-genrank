@@ -4,7 +4,7 @@ export const base = process.env.NEXT_PUBLIC_SITE_URL
     ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL
     : "http://localhost:3000";
 export function meta(title: string, description: string, path: string) {
-  title += " | RankFight";
+  title += " | 배터리 1%의 배신";
   return {
     title,
     description,
@@ -18,3 +18,4 @@ export function meta(title: string, description: string, path: string) {
   };
 }
 export type Params = { params: Promise<{ categoryKey: string }> };
+

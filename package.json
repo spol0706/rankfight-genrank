@@ -6,7 +6,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/game.test.mjs"
+    "test": "node --experimental-strip-types --test tests/game.test.mjs src/lib/battery-model.test.ts"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "latest",
@@ -28,3 +28,4 @@
   },
   "type": "module"
 }
+

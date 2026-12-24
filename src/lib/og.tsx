@@ -23,7 +23,7 @@ export async function poster(title: string, key?: string) {
         fontSize: 52,
       }}
     >
-      <span style={{ color: "#db381e" }}>RANKFIGHT / AI 추천 검증</span>
+      <span style={{ color: "#db381e" }}>겨울 외출 방전 시계</span>
       <div style={{ display: "flex", fontSize: 90 }}>
         {name ? name + " · " : ""}
         {title}
@@ -33,3 +33,4 @@ export async function poster(title: string, key?: string) {
     { fonts: [{ name: "Pretendard", data: font, weight: 800 }] },
   );
 }
+
