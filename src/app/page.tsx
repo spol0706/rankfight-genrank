@@ -1,5 +1,4 @@
-import { Mentions } from "./mentions";
-import { catalog, weather, enrich } from "@/lib/winter";
+import { catalog, weather } from "@/lib/winter";
 import { cities } from "@/lib/battery-model";
 import { original } from "@/lib/game";
 import { Clock } from "./winter";
@@ -36,17 +35,7 @@ export default async function Home({
           <b>{r.score.toFixed(1)}점</b>
           <small>
             AI 언급 / 시행 · 최근 4주　
-            {r.counts ?? (
-              <Mentions
-                lookup={async () => {
-                  "use server";
-                  return (
-                    (await enrich(r, week, true)).counts ??
-                    "해당 주차 자료 없음 또는 조회 제한"
-                  );
-                }}
-              />
-            )}
+            {r.counts ?? <a href={"/device/" + r.id}>상세 근거 →</a>}
           </small>
           <small>
             측정 주차 {week} ·{" "}

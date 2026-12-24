@@ -40,6 +40,7 @@ export async function catalog(key?: string) {
       );
       return c ? [{ kind: k as Kind, key: c.key }] : [];
     })
+    .filter((t, i, list) => list.findIndex((v) => v.key === t.key) === i)
     .slice(0, 6);
   const tab = tabs.find((t) => t.key === key) ?? tabs[0];
   let rows: (Brand & { counts?: string })[] = [],
@@ -56,7 +57,7 @@ export async function catalog(key?: string) {
           week,
         )
       ).rankings.slice(0, 12);
-      rows = await Promise.all(rows.map((b, i) => enrich(b, week, i < 2)));
+      rows = await Promise.all(rows.map((b, i) => enrich(b, week, i < 6)));
     } catch (e) {
       issue = reason(e);
     }
