@@ -1,15 +1,15 @@
 import { Picker } from "./picker";
 import { packs } from "@/lib/game";
 import { report } from "@/lib/research";
-import { compareUrl, blind } from "@/lib/game";
+import { compareUrl } from "@/lib/game";
 import { edition } from "@/lib/data";
 import { meta } from "@/lib/meta";
 import { Problem } from "../problem";
 import { reason } from "@/lib/genrank-cache";
 import { Proof } from "../proof";
 export const metadata = meta(
-  "두 후보 블라인드 검증",
-  "오늘 고를 제품이나 앱 두 개를 검색하고 AI 추천 순위를 보기 전에 내 예상을 선택하세요.",
+  "결제 전 두 후보 찾기",
+  "두 후보를 검색해 AI 모델별 언급과 출처 쏠림을 비교하거나 먼저 내 예상을 확인하세요.",
   "/check",
 );
 export default async function Page({
@@ -58,16 +58,19 @@ export default async function Page({
   }
   return (
     <section className="paper check">
-      <small>BLIND TEST</small>
-      <h1>두 후보, 내 감부터 확인하기</h1>
+      <small>FIND A PAIR</small>
+      <h1>어떤 두 후보가 고민인가요?</h1>
       <p>
-        같은 분야에서 측정된 두 후보를 고르세요. 먼저 예상한 뒤 순위와 근거를
-        공개합니다.
+        같은 분야에서 측정된 두 후보를 고르세요. 내 예상을 먼저 체크해도
+        좋습니다.
       </p>
       {error ? (
         <Problem error={error} />
       ) : a && b ? (
         <>
+          <a className="btn red" href={compareUrl(a, b, c)}>
+            예상 건너뛰고 편향 비교 →
+          </a>
           {await form()}
           <a className="go" href="/check">
             다른 후보 검색 →
@@ -82,7 +85,10 @@ export default async function Page({
                 [x, y] = cat.leaders;
               return (
                 <div key={cat.key}>
-                  <a className="matchChip" href={blind(x.id, y.id, cat.key)}>
+                  <a
+                    className="matchChip"
+                    href={compareUrl(x.id, y.id, cat.key)}
+                  >
                     {x.name} vs {y.name} →
                   </a>
                   <Proof week={week} cat={cat.key} />

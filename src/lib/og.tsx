@@ -23,7 +23,7 @@ export async function poster(title: string, key?: string) {
         fontSize: 52,
       }}
     >
-      <span style={{ color: "#db381e" }}>RANKFIGHT / AI 추천 순위</span>
+      <span style={{ color: "#db381e" }}>RANKFIGHT / AI 추천 검증</span>
       <div style={{ display: "flex", fontSize: 90 }}>
         {name ? name + " · " : ""}
         {title}

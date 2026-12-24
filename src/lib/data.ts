@@ -1,6 +1,6 @@
 import { packs, popular, relevant, nextIndex, type Evidence } from "./game";
 import { cache } from "react";
-import { api, Issue, reason } from "./genrank-cache";
+import { api, Issue, reason, previousRuns } from "./genrank-cache";
 import {
   Brand,
   Category,
@@ -17,7 +17,15 @@ type Run = { week_start: string; status: string };
 export const edition = cache(async () => {
   let week = "";
   try {
-    const { runs } = await api<{ runs: Run[] }>("runs");
+    let warning = "";
+    const { runs } = await api<{ runs: Run[] }>("runs").catch(async (e) => {
+      if (!process.env.GENRANK_API_KEY?.trim() || reason(e).includes("인증"))
+        throw e;
+      const data = await previousRuns();
+      if (!data) throw e;
+      warning = "주차 갱신 지연 · 마지막 확인 기록을 표시합니다.";
+      return data;
+    });
     week =
       runs
         .filter((r) => r.status === "completed")
@@ -33,7 +41,7 @@ export const edition = cache(async () => {
       a.key < b.key ? -1 : a.key > b.key ? 1 : 0,
     );
     if (!cats.length) throw new Issue("대결 가능한 카테고리가 없습니다.");
-    return { week, cats, error: "" };
+    return { week, cats, error: "", warning };
   } catch (e) {
     return { week, cats: [] as Category[], error: reason(e) };
   }

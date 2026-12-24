@@ -1,3 +1,10 @@
+import {
+  decode,
+  encode,
+  reminder,
+  scores,
+  sourceStats,
+} from "../src/lib/weights.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -197,4 +204,44 @@ test("세 발견에서 브랜드 중복을 피하고 분야 다양성을 우선"
     d = { id: "d", key: "tech" };
   assert.deepEqual(distinctFindings([[a], [a, b, c], [d]]), [a, c, d]);
   assert.deepEqual(distinctFindings([[a], [a], [a]]), [a]);
+});
+
+test("내 기준 역전, 링크 복원과 누락 처리", () => {
+  const rows = [
+    { name: "네이버 AI탭", rates: [1, 0] },
+    { name: "GPT", rates: [0, 0.5] },
+    { name: "X", rates: [1, null] },
+  ];
+  const s = decode("", rows);
+  assert.deepEqual(scores(rows, [null, null], s), [50, 25]);
+  s.weights.GPT = 2;
+  s.weights["네이버 AI탭"] = 0;
+  assert.deepEqual(decode(encode(s), rows), s);
+  assert.deepEqual(scores(rows, [null, null], s), [0, 50]);
+  s.preset = "review";
+  assert.equal(scores(rows, [null, null], s), null);
+  const source = sourceStats(
+    [
+      { domain: "blog.naver.com", answers: 5 },
+      { domain: "x.kr", answers: 3 },
+      { domain: "b.kr", answers: 2 },
+    ],
+    "https://x.kr",
+  );
+  assert.equal(source.share, 0.8);
+  assert.equal(source.reference, 0.3);
+  assert.deepEqual(scores(rows, [source, source], s), [10, 50]);
+  s.weights.GPT = 0;
+  assert.equal(scores(rows, [source, source], s), null);
+});
+test("일정의 한글 줄 접기와 특수문자 이스케이프", () => {
+  const file = reminder(
+    new Date("2026-12-31T13:00:00Z"),
+    "비교".repeat(50),
+    "a,b;",
+    "https://site.test/",
+  );
+  assert.ok(file.split("\r\n").every((line) => Buffer.byteLength(line) <= 75));
+  assert.ok(file.includes("DTSTART:20270101T130000Z"));
+  assert.ok(file.includes("a\\,b\\;"));
 });

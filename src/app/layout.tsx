@@ -1,6 +1,8 @@
 import "./globals.css";
 import "./v2.css";
 import "./v3.css";
+import "./v4.css";
+import { SavedBadge } from "./saved/list";
 import { Sound } from "./records";
 import "@fontsource/barlow-condensed/latin-800-italic.css";
 import "pretendard/dist/web/variable/pretendardvariable.css";
@@ -10,13 +12,17 @@ import { HelpCircle, Trophy } from "lucide-react";
 import { Help, Best } from "./controls";
 import { base } from "@/lib/meta";
 export const dynamic = "force-dynamic";
-export const metadata = { metadataBase: new URL(base) };
+export const metadata = {
+  description:
+    "AI 추천 편향 검증기 — 결제·방문 전 30초, 내 기준으로 다시 따져 보기",
+  metadataBase: new URL(base),
+};
 export default async function Layout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { week } = await edition();
+  const { week, warning } = await edition();
   return (
     <html lang="ko">
       <body>
@@ -26,6 +32,7 @@ export default async function Layout({
               <i>R</i>RANK<span>FIGHT</span>
             </a>
             <div className="flex items-center gap-5">
+              <SavedBadge />
               <a href="/stats" className="recordLink flex items-center gap-2">
                 <Trophy size={18} />
                 최고 연승 <Best />
@@ -41,7 +48,14 @@ export default async function Layout({
             </div>
           </div>
         </header>
-        <main className="wrap">{children}</main>
+        <main className="wrap">
+          {warning && (
+            <p className="cacheNotice" role="status">
+              {warning} {week} 측정
+            </p>
+          )}
+          {children}
+        </main>
         <footer className="wrap">
           <div>
             측정 주차 {week || "확인 불가"}　·　

@@ -1,5 +1,11 @@
 import { answer } from "@/lib/research";
-import { blind, modelName, questionUrl, popular } from "@/lib/game";
+import {
+  original,
+  compareUrl,
+  modelName,
+  questionUrl,
+  popular,
+} from "@/lib/game";
 import { meta } from "@/lib/meta";
 import { reason } from "@/lib/genrank-cache";
 import { Problem } from "../../problem";
@@ -38,13 +44,13 @@ export default async function Page({ params }: Props) {
         {candidates.length >= 2 && (
           <a
             className="btn red"
-            href={blind(
+            href={compareUrl(
               candidates[0].id,
               candidates[1].id,
               d.question.categories[0],
             )}
           >
-            {candidates[0].name} vs {candidates[1].name} 블라인드 대결 →
+            {candidates[0].name} vs {candidates[1].name} 편향 비교 →
           </a>
         )}
         <h2>이번 주 모델별 추천 결과</h2>
@@ -58,7 +64,14 @@ export default async function Page({ params }: Props) {
                 <div className="fact" key={b.id}>
                   <BrandLink b={b} />
                   <b>{b.rank ? b.rank + "위" : "언급"}</b>
-                  <Proof week={week} b={b} />
+                  <a
+                    href={original("e", b.slug)}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={b.name + " 원문"}
+                  >
+                    원문 ↗
+                  </a>
                 </div>
               ))}
               <h3>인용 출처</h3>

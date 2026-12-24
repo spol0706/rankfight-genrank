@@ -1,3 +1,4 @@
+import { EmptyState } from "../../states";
 import { meta, Params } from "@/lib/meta";
 import { edition, question, roster } from "@/lib/data";
 import { brandLabel, original, pairs, seeded } from "@/lib/game";
@@ -19,15 +20,14 @@ export default async function Page({ params }: Params) {
   const key = (await params).categoryKey;
   const { cats, error, week } = await edition();
   const cat = cats.find((c) => c.key === key);
-  if (!cat)
-    return <Problem error={error || "대결 가능한 카테고리가 없습니다."} />;
+  if (!cat) return error ? <Problem error={error} /> : <EmptyState category />;
   try {
     const q = await question(cat, week);
     const list = pairs(cat, await roster(cat, week), seeded(week))
       .filter((m) => m.kind !== "주간 급상승")
       .sort((a, b) => a.gap - b.gap)
       .slice(0, 3);
-    if (!list.length) return <Problem error="대결 기록이 없습니다." />;
+    if (!list.length) return <EmptyState category />;
     return (
       <section className="arena">
         <small>{week} · MATCH ARCHIVE</small>

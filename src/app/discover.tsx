@@ -1,5 +1,5 @@
 import { board } from "@/lib/research";
-import { blind, compareUrl, original } from "@/lib/game";
+import { compareUrl, original } from "@/lib/game";
 import { BrandLink, AskLink, Proof } from "./proof";
 import { Problem } from "./problem";
 import { reason } from "@/lib/genrank-cache";
@@ -19,7 +19,7 @@ export async function Discover() {
     } = await board();
     const entries = [
       {
-        title: "모델별 언급률 차이",
+        title: "모델 갈림 지수",
         b: spread?.p.entity,
         body: spread && (
           <>
@@ -35,13 +35,13 @@ export async function Discover() {
         ),
       },
       {
-        title: "가장 많이 인용한 출처",
+        title: "출처 독점도 · 상위 두 곳",
         b: skew?.p.entity,
         body: skew && (
           <>
-            <p>{skew.top.domain}</p>
-            <b>{skew.top.share.toFixed(1)}%</b> · 공개 도메인별 인용 답변 수
-            합계 중 {skew.top.answers}건
+            <p>{skew.top.domains.join(" · ")}</p>
+            <b>{(100 * skew.top.share).toFixed(1)}%</b> · 공개 도메인별 인용
+            답변 수 합계 중 두 곳의 비중
           </>
         ),
       },
@@ -63,7 +63,7 @@ export async function Discover() {
     ];
     return (
       <section className="discover">
-        <h2>오늘의 AI 반전 발견</h2>
+        <h2>이번 주 AI 편향 경보</h2>
         <p>
           테마 {themeCount}개 대표 분야 · 상위 {count}개 브랜드 분석 · 모델과
           출처는 상세 기록이 있는 {profiles.length}개 기준
@@ -86,8 +86,8 @@ export async function Discover() {
                     <div>{body}</div>
                     <Proof week={week} b={b} />
                     <a href={original("c", key)}>분야 원문 ↗</a>
-                    <a className="go" href={blind(b.id, other.id, key)}>
-                      블라인드 검증하기 →
+                    <a className="go" href={compareUrl(b.id, other.id, key)}>
+                      내 기준 비교 →
                     </a>
                   </>
                 ) : (

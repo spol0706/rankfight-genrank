@@ -226,6 +226,11 @@ export type Evidence = {
 
 export function modelName(id: string) {
   const model = id.split("/").pop() || id;
+  if (id.includes("naver-ai-overview")) return "네이버 AI 브리핑";
+  if (id.includes("naver-ai-mode")) return "네이버 AI탭";
+  if (id.includes("google-ai-overview")) return "구글 AI 개요";
+  if (id.includes("google-ai-mode")) return "구글 AI 모드";
+  if (id.includes("bing-copilot")) return "Bing Copilot";
   if (/naver|clova|hc[x]/i.test(id)) return "네이버 AI";
   if (/claude|anthropic/i.test(id)) return "Claude";
   if (/gpt|openai/i.test(id)) return "GPT";

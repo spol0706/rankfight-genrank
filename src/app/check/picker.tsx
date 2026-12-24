@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Choice, blind } from "@/lib/game";
+import { Choice, blind, compareUrl } from "@/lib/game";
+import { EmptyState, ErrorState, SlowState } from "../states";
 function useCandidates(query: string, delay: number) {
+  const [attempt, retry] = useState(0);
   const [result, set] = useState<{
     query: string;
     rows: Choice[];
@@ -13,7 +15,7 @@ function useCandidates(query: string, delay: number) {
     const timer = setTimeout(async () => {
       try {
         const r = await fetch("/api/candidates?" + query, {
-          signal: abort.signal,
+          signal: AbortSignal.any([abort.signal, AbortSignal.timeout(15000)]),
         });
         const data = await r.json();
         if (!abort.signal.aborted)
@@ -27,8 +29,14 @@ function useCandidates(query: string, delay: number) {
       clearTimeout(timer);
       abort.abort();
     };
-  }, [query, delay]);
-  return query && query === result?.query ? result : undefined;
+  }, [query, delay, attempt]);
+  return [
+    query && query === result?.query ? result : undefined,
+    () => {
+      set(undefined);
+      retry((n) => n + 1);
+    },
+  ] as const;
 }
 function Field({
   side,
@@ -49,7 +57,7 @@ function Field({
   const term = value.trim();
   const query =
     term.length >= 2 && !selected ? "q=" + encodeURIComponent(term) : "";
-  const result = useCandidates(query, 450);
+  const [result, retry] = useCandidates(query, 450);
   return (
     <div>
       <label htmlFor={"candidate" + side}>
@@ -73,34 +81,35 @@ function Field({
       )}
       {children}
       <div className="options" aria-live="polite">
-        {query
-          ? !result
-            ? "검색 중…"
-            : result.error ||
-              (!result.rows.length ? (
-                "검색 결과가 없습니다."
-              ) : (
-                <>
-                  {result.rows.slice(0, more ? 10 : 5).map((b) => (
-                    <button key={b.id} onClick={() => onPick(b)}>
-                      <b>{b.name}</b>
-                      <span>{b.category}</span>
-                    </button>
-                  ))}
-                  {result.rows.length > 5 && (
-                    <button
-                      className="more"
-                      aria-expanded={more}
-                      onClick={() => toggle(!more)}
-                    >
-                      {more ? "접기 −" : "더 보기 +"}
-                    </button>
-                  )}
-                </>
-              ))
-          : term.length === 1 && !selected
-            ? "두 글자 이상 입력하세요."
-            : null}
+        {query ? (
+          !result ? (
+            <SlowState key={query} />
+          ) : result.error ? (
+            <ErrorState error={result.error} retry={retry} />
+          ) : !result.rows.length ? (
+            <EmptyState />
+          ) : (
+            <>
+              {result.rows.slice(0, more ? 10 : 5).map((b) => (
+                <button key={b.id} onClick={() => onPick(b)}>
+                  <b>{b.name}</b>
+                  <span>{b.category}</span>
+                </button>
+              ))}
+              {result.rows.length > 5 && (
+                <button
+                  className="more"
+                  aria-expanded={more}
+                  onClick={() => toggle(!more)}
+                >
+                  {more ? "접기 −" : "더 보기 +"}
+                </button>
+              )}
+            </>
+          )
+        ) : term.length === 1 && !selected ? (
+          "두 글자 이상 입력하세요."
+        ) : null}
       </div>
     </div>
   );
@@ -117,7 +126,7 @@ export function Picker({
   const [names, set] = useState([left, right]),
     [selected, pick] = useState<(Choice | undefined)[]>([]);
   const [a, b] = selected;
-  const rivals = useCandidates(
+  const [rivals, again] = useCandidates(
     a?.key && !names[1]
       ? "id=" + encodeURIComponent(a.id) + "&key=" + encodeURIComponent(a.key)
       : "",
@@ -146,21 +155,21 @@ export function Picker({
             {i === 1 && a && !name && (
               <div className="chips">
                 <b>{a.category} · 인기 라이벌</b>
-                {!a.key
-                  ? "다른 후보를 직접 검색하세요."
-                  : !rivals
-                    ? "추천 확인 중…"
-                    : rivals.error ||
-                      (rivals.rows.length
-                        ? rivals.rows.map((v) => (
-                            <button
-                              key={v.id}
-                              onClick={() => change(1, v.name, v)}
-                            >
-                              {v.name}
-                            </button>
-                          ))
-                        : "다른 후보를 직접 검색하세요.")}
+                {!a.key ? (
+                  "다른 후보를 직접 검색하세요."
+                ) : !rivals ? (
+                  <SlowState />
+                ) : rivals.error ? (
+                  <ErrorState error={rivals.error} retry={again} />
+                ) : rivals.rows.length ? (
+                  rivals.rows.map((v) => (
+                    <button key={v.id} onClick={() => change(1, v.name, v)}>
+                      {v.name}
+                    </button>
+                  ))
+                ) : (
+                  "다른 후보를 직접 검색하세요."
+                )}
               </div>
             )}
           </Field>
@@ -171,14 +180,22 @@ export function Picker({
         (a.id === b.id ? (
           <p>서로 다른 후보를 골라 주세요.</p>
         ) : (
-          <a
-            className="btn red"
-            href={blind(a.id, b.id, a.key === b.key ? a.key : "")}
-          >
-            순위 가리고 대결 시작 →
-          </a>
+          <>
+            <a
+              className="btn red"
+              href={compareUrl(a.id, b.id, a.key === b.key ? a.key : "")}
+            >
+              내 기준으로 편향 비교 →
+            </a>
+            <a
+              className="go"
+              href={blind(a.id, b.id, a.key === b.key ? a.key : "")}
+            >
+              먼저 내 예상을 체크하고 AI 편향 보기 →
+            </a>
+          </>
         ))}
-      {!names.some(Boolean) && children}
+      {!b && children}
     </div>
   );
 }

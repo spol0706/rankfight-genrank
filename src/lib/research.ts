@@ -1,4 +1,5 @@
 import "server-only";
+import { sourceStats } from "./weights";
 import { cache } from "react";
 import { distinctFindings, searchOrder } from "./game";
 import { api, Issue, reason, peek } from "./genrank-cache";
@@ -12,7 +13,6 @@ import {
   popular,
   allowedCategory,
   families,
-  concentration,
   seeded,
   shuffle,
 } from "./game";
@@ -232,8 +232,10 @@ export const board = cache(async () => {
     .filter((v) => v.gap > 0)
     .sort((a, b) => b.gap - a.gap);
   const skews = profiles
-    .map((p) => ({ p, top: concentration(p.sources)[0] }))
-    .filter((v) => v.top)
+    .flatMap((p) => {
+      const top = sourceStats(p.sources);
+      return top?.domains.length === 2 ? [{ p, top }] : [];
+    })
     .sort((a, b) => b.top.share - a.top.share);
   const rises =
     typeof weekly === "string"

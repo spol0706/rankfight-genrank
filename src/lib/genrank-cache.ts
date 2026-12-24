@@ -10,6 +10,18 @@ export function reason(e: unknown) {
 }
 const memory = new Map<string, { until: number; data: unknown }>();
 const pending = new Map<string, Promise<unknown>>();
+export async function previousRuns() {
+  const id = createHash("sha256").update("runs:runs").digest("hex");
+  const entry =
+    memory.get(id) ??
+    (!process.env.VERCEL
+      ? await readFile(".cache/" + id + ".json", "utf8")
+          .then((s) => JSON.parse(s))
+          .catch(() => null)
+      : null);
+  if (entry && Date.now() - entry.until <= 7 * 86400000)
+    return entry.data as { runs: { week_start: string; status: string }[] };
+}
 const weekTTL = 86400 * 14;
 export async function peek<T>(
   path: string,

@@ -8,6 +8,7 @@ export default async function sitemap() {
   const profiles = (await board().catch(() => null))?.profiles ?? [];
   return [
     "/check",
+    "/saved",
     "/compare",
     ...new Set([
       ...packs(cats).flatMap((t) =>
