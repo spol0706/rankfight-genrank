@@ -109,6 +109,7 @@ export function Decision({
       notify("저장 실패 · 브라우저 저장 공간을 확인하세요.");
     }
   }
+  const [downloaded, showDownload] = useState(false);
   function calendar() {
     const file = reminder(
       new Date(),
@@ -126,6 +127,8 @@ export function Decision({
     );
     a.download = "rankfight.ics";
     a.click();
+    showDownload(true);
+    setTimeout(() => showDownload(false), 3000);
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   }
   const term = choice === null ? "" : encodeURIComponent(names[choice]);
@@ -350,7 +353,11 @@ export function Decision({
           </div>
         )}
         <div className="switches">
-          <button onClick={calendar}>내일 다시 확인 일정 저장 (.ics)</button>
+          <button onClick={calendar}>
+            {downloaded
+              ? "일정 파일 다운로드 ✓"
+              : "내일 다시 확인 일정 저장 (.ics)"}
+          </button>
           <button
             onClick={async () => {
               try {
