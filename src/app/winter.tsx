@@ -217,7 +217,7 @@ export function Clock({
           </small>
         </div>
         <div className="settings">
-          <div className="chips">
+          <div className="chips cityChips">
             {Object.entries(cities).map(([s, [n]]) => (
               <a
                 key={s}
@@ -520,6 +520,7 @@ function Chart({ r }: { r: ReturnType<typeof simulate> }) {
         {r.off <= limit && (
           <g>
             <circle cx={x(r.off)} cy="185" r="7" fill="#ff8585" />
+            <rect x={Math.max(125, Math.min(485, x(r.off))) - 64} y="140" width="128" height="27" rx="6" fill="#052E38" />
             <text
               x={Math.max(125, Math.min(485, x(r.off)))}
               y="161"

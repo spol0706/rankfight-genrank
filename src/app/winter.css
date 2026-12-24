@@ -261,3 +261,6 @@ article {
     padding: 9px 0;
   }
 }
+
+header a:first-child { white-space: nowrap; }
+.settings .cityChips { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
