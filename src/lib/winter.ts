@@ -26,7 +26,7 @@ export async function weather(city: keyof typeof cities) {
       throw Error();
     return { temps, temp: d.current.temperature_2m, live: true };
   } catch {
-    return { temps: Array<number>(24).fill(-2), temp: -2, live: false };
+    return { temps: [] as number[], temp: null, live: false };
   }
 }
 export async function catalog(key?: string) {

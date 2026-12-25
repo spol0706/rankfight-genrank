@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   metadataBase: new URL(base),
   title: "배터리 1%의 배신",
-  description: "오늘 기온으로 계산하는 겨울 외출 방전 시계",
+  description: "영하 출퇴근·등굣길, 보조배터리 없이 버틸지 10초 만에 확인",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

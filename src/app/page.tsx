@@ -1,3 +1,4 @@
+import { Facts } from "./facts";
 import { catalog, weather } from "@/lib/winter";
 import { cities } from "@/lib/battery-model";
 import { original } from "@/lib/game";
@@ -19,7 +20,17 @@ export default async function Home({
   const { rows, tabs, tab, week, issue, warning } = data;
   return (
     <>
-      <Clock key={slug + c} city={slug} weather={w} data={data} id={id} />
+      <Clock
+        initialTime={Date.now()}
+        key={slug + c}
+        city={slug}
+        weather={w}
+        data={data}
+        id={id}
+      />
+      {(id || rows[0]?.id) && (
+        <Facts id={id || rows[0].id} week={week} rows={rows} />
+      )}
       <h2>AI 추천 기기와 브랜드</h2>
       {(issue || warning) && (
         <p>

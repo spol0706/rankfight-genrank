@@ -11,7 +11,7 @@ const normal=full*p.power/100
 let remaining=p.power,off=0
 const curve=[]
 for(let i=0;i<=Math.ceil(Math.max(normal,end));i++){
-const temp=p.manual??temps[Math.min(temps.length-1,Math.floor((start+i)/60))]??-2
+const temp=p.manual??temps[Math.min(temps.length-1,Math.floor((start+i)/60))]
 curve.push({i,temp,remaining,room:Math.max(0,p.power-i*100/full),risk:p.outside>0&&temp<=-5&&remaining<=15&&remaining>0})
 if(remaining>0){const cost=100/full/factor(20+(temp-20)*p.outside/100);off=i+Math.min(1,remaining/cost);remaining=Math.max(0,remaining-cost);if(remaining<1e-8)remaining=0}
 }

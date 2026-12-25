@@ -1,4 +1,5 @@
 "use client";
+import { Snowflake, Check, MapPin, Smartphone, BatteryMedium } from "lucide-react";
 import { useState, useEffect } from "react";
 import {
   simulate,
@@ -59,11 +60,13 @@ function alarm(date: number, minutes: number) {
 export function Clock({
   city,
   weather: w,
+  initialTime,
   data,
   id,
 }: {
   city: Plan["city"];
   weather: Weather;
+  initialTime: number;
   data: Awaited<ReturnType<typeof catalog>>;
   id?: string;
 }) {
@@ -80,26 +83,53 @@ export function Clock({
       outside: 80,
       hours: bases[kind],
       home: clock(
-        (Math.round((Date.now() / 60000 + 540 + 360) / 30) * 30) % 1440,
+        (Math.round((initialTime / 60000 + 540 + 360) / 30) * 30) % 1440,
       ),
-      manual: w.live ? null : -2,
+      manual: null,
     }),
-    [now, time] = useState(0),
+    [now, time] = useState(initialTime),
     [msg, say] = useState("");
   useEffect(() => {
     try {
       const last = read()[0];
-      if (!location.search && last) {
+      const stored = JSON.parse(localStorage.getItem("commute") || "null");
+      if (stored && !location.search && location.pathname === "/") {
+        if (
+          stored.city !== city ||
+          stored.c !== tab?.key ||
+          stored.id !== item?.id
+        ) {
+          location.replace(
+            "/?" +
+              new URLSearchParams({
+                city: stored.city,
+                c: stored.c || "",
+                id: stored.id || "",
+                restore: "1",
+              }),
+          );
+          return;
+        }
+      }
+      if (
+        stored &&
+        (!location.search ||
+          location.search.includes("restore=") ||
+          location.search.includes("city="))
+      ) {
+        set((v) => ({ ...v, ...stored.pattern }));
+        say("내 출근길 설정 불러옴");
+      } else if (location.pathname === "/" && !location.search && last) {
         if (last.p.city !== city) {
           location.replace("/?city=" + last.p.city + "&resume=1");
           return;
         }
-        set({ ...last.p, manual: w.live ? null : -2 });
+        set({ ...last.p, manual: null });
       }
       if (location.search.includes("resume=")) {
         const r =
           read()[Number(new URLSearchParams(location.search).get("resume"))];
-        if (r) set({ ...r.p, manual: w.live ? null : -2 });
+        if (r) set({ ...r.p, manual: null });
       }
     } catch {}
     time(Date.now());
@@ -110,7 +140,33 @@ export function Clock({
     set({ ...p, ...v });
     say("");
   }
+  useEffect(() => {
+    if (!now || location.pathname !== "/") return;
+    const { health, usage, outside, home, power } = p;
+    try {
+      const timer = setTimeout(() => {
+        try {
+          localStorage.setItem(
+            "commute",
+            JSON.stringify({
+              city,
+              c: tab?.key,
+              id: item?.id,
+              pattern: { health, usage, outside, home, power },
+            }),
+          );
+        } catch {}
+      }, 120);
+      return () => clearTimeout(timer);
+    } catch {}
+  }, [p, city, item?.id, tab?.key, now]);
   const [checks, toggle] = useState<number[]>([]);
+  if (!w.live)
+    return (
+      <aside>
+        실시간 기온을 불러오지 못했습니다. <a href="">다시 불러오기</a>
+      </aside>
+    );
   const r = simulate(
       { ...p, usage: p.usage / (1 + checks.length * 0.06) },
       w.temps,
@@ -119,6 +175,7 @@ export function Clock({
     cityName = cities[city][0],
     temp = p.manual ?? w.temp,
     unit = p.kind === "전기차" ? "km" : p.kind === "보조배터리" ? "회" : "시간";
+  const ready = w.live || p.manual !== null;
   const headline = clock(r.start + r.off) + " 꺼짐 예상";
   async function image(copy: boolean) {
     const c = document.createElement("canvas");
@@ -155,42 +212,81 @@ export function Clock({
   }
   return (
     <>
+      <p>오늘 기온에 내 배터리, 집에 갈 때까지 버틸까?</p>
+      <div className="quickInputs">
+        <label>
+          <MapPin size={15}/> 도시
+          <select
+            value={city}
+            onChange={(e) =>
+              (location.href =
+                "/?city=" +
+                e.target.value +
+                "&c=" +
+                (tab?.key || "") +
+                "&id=" +
+                (item?.id || ""))
+            }
+          >
+            {Object.entries(cities).map(([k, [name]]) => (
+              <option key={k} value={k}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <Smartphone size={15}/> 기기
+          <select
+            aria-label="추천 후보"
+            value={p.name}
+            onChange={(e) => {
+              const v = rows.find((v) => v.name === e.target.value);
+              location.href =
+                "/?city=" +
+                city +
+                "&c=" +
+                (tab?.key || "") +
+                "&id=" +
+                (v?.id || "");
+            }}
+          >
+            {!rows.some((b) => b.name === p.name) && <option>{p.name}</option>}
+            {rows.map((b) => (
+              <option key={b.id}>{b.name}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <BatteryMedium size={16}/> 잔량 <b>{p.power}%</b>
+          <input
+            type="range"
+            min="10"
+            max="100"
+            value={p.power}
+            onChange={(e) => change({ power: +e.target.value })}
+          />
+        </label>
+      </div>
       <div className="dashboard">
         <div>
-          <section>
-            <div className="line">
-              <b>
-                {cityName}　{temp}°C · {p.manual === null ? "실시간" : "수동"}
-              </b>
-              <span>{p.name}</span>
+          <section className="dial" data-state={r.left <= 0 ? "low" : r.left < 30 ? "warn" : "ok"}>
+            <div className="reading">
+              <div className="weather"><MapPin size={16}/>{cityName} {ready && <strong>{temp}°C</strong>}<span>{p.manual !== null ? "수동 설정" : w.live ? "실시간 예보" : "조회 실패"}</span></div>
+              {ready && now ? <>
+                <h1>{r.left >= 30 ? "귀가까지 충분" : "보조배터리 챙기세요"}</h1>
+                <div className="digits">{clock(r.start+r.off)}<span>꺼짐 예상</span></div>
+                <div className="marginTime">{p.home} 귀가 시 {r.left > 0 ? Math.ceil(r.left)+"% 남음" : Math.ceil(r.end-r.off)+"분 부족"}</div>
+                <p>20°C 상온 {clock(r.start+r.normal)} · {r.loss}분 단축 ({r.percent.toFixed(1)}%)</p>
+              </> : <h1>{ready ? "방전 시각 계산 중" : "기온을 불러오지 못했습니다"}</h1>}
+              <WinterNight/>
             </div>
-            <h1>{now ? headline : "오늘 기온으로 보는 방전 시계"}</h1>
-            <b
-              style={{
-                color:
-                  r.left <= 0 ? "#F87171" : r.left < 30 ? "#FBBF24" : "#34D399",
-              }}
-            >
-              {now
-                ? r.status +
-                  " · " +
-                  p.home +
-                  " 귀가 " +
-                  (r.left
-                    ? Math.ceil(r.left) + "% 남음"
-                    : Math.ceil(r.end - r.off) + "분 부족")
-                : "겨울 외출 전 배터리 확인"}
-            </b>
-            <p>
-              20°C 대비 {r.loss}분 단축 ({r.percent.toFixed(1)}%) · 상온{" "}
-              {clock(r.start + r.normal)}
-            </p>
-            <Chart r={r} />
+            {ready && now && <div className="plot"><Chart r={r}/></div>}
           </section>
           <div className="cold">
             {[-5, -10].map((t) => (
-              <button key={t} onClick={() => change({ manual: t })}>
-                {t === -5 ? "영하" : "한파"} {t}°C 시뮬레이션
+              <button key={t} aria-pressed={p.manual===t} onClick={() => change({ manual: t })}>
+                <Snowflake size={17}/> {t === -5 ? "영하" : "한파"} {t}°C 시뮬레이션
               </button>
             ))}
           </div>
@@ -208,7 +304,7 @@ export function Clock({
                   )
                 }
               >
-                {s}
+                <Check size={16}/>{s}
               </button>
             ))}
           </div>
@@ -216,7 +312,8 @@ export function Clock({
             보수적 추정 · 선택당 사용 시간 6% 연장 · 저장 시 기본 조건 적용
           </small>
         </div>
-        <div className="settings">
+        <details className="settings">
+          <summary>세부 조건 조정</summary>
           <div className="chips cityChips">
             {Object.entries(cities).map(([s, [n]]) => (
               <a
@@ -235,22 +332,7 @@ export function Clock({
               </a>
             ))}
           </div>
-          {!w.live && (
-            <aside>
-              실시간 기온 연결 지연 — 수동 기온 슬라이더로 계산 중 · 기본 예시
-              −2°C <a href="">다시 시도</a>
-            </aside>
-          )}
-          <label>
-            현재 잔량 <b>{p.power}%</b>
-            <input
-              type="range"
-              min="10"
-              max="100"
-              value={p.power}
-              onChange={(e) => change({ power: +e.target.value })}
-            />
-          </label>
+
           <div className="chips">
             {tabs.map((t) => (
               <a
@@ -264,16 +346,7 @@ export function Clock({
               </a>
             ))}
           </div>
-          <select
-            aria-label="추천 후보"
-            value={p.name}
-            onChange={(e) => change({ name: e.target.value })}
-          >
-            {!rows.some((b) => b.name === p.name) && <option>{p.name}</option>}
-            {rows.map((b) => (
-              <option key={b.id}>{b.name}</option>
-            ))}
-          </select>
+
           <p>
             측정 주차 {week || "조회 지연"} ·{" "}
             <a href={original("c", tab?.key || "")}>GenRank.com 원문 ↗</a> ·{" "}
@@ -366,7 +439,7 @@ export function Clock({
                 : ""}{" "}
             분야 평균 가정 · 자정 이후 마지막 예보 유지
           </p>
-        </div>
+        </details>
       </div>
       <h2>알림과 공유</h2>
       <button onClick={() => alarm(now, r.off)}>
@@ -413,7 +486,7 @@ export function Saved() {
       {!list.length && <p>저장된 외출이 없습니다.</p>}
       {list.map(({ p, date, off }, i) => {
         const r =
-          temps[p.city] &&
+          temps[p.city]?.length &&
           simulate({ ...p, manual: null }, temps[p.city], Date.now());
         return (
           <article key={date}>
@@ -480,6 +553,7 @@ function Chart({ r }: { r: ReturnType<typeof simulate> }) {
             />
           </g>
         ))}
+        <polygon fill="#67edc1" opacity=".12" points={["52,185",...visible.map(v=>x(v.i)+","+(185-v.remaining*1.4)),x(visible.at(-1)?.i ?? 0)+",185"].join(" ")}/>
         {danger.map((v) => (
           <rect
             key={v.i}
@@ -487,7 +561,7 @@ function Chart({ r }: { r: ReturnType<typeof simulate> }) {
             width={490 / limit + 0.3}
             y="45"
             height="140"
-            fill="#ae414a"
+            fill="#ff6868" opacity=".42"
           />
         ))}
         {(["room", "remaining"] as const).map((k) => (
@@ -520,7 +594,14 @@ function Chart({ r }: { r: ReturnType<typeof simulate> }) {
         {r.off <= limit && (
           <g>
             <circle cx={x(r.off)} cy="185" r="7" fill="#ff8585" />
-            <rect x={Math.max(125, Math.min(485, x(r.off))) - 64} y="140" width="128" height="27" rx="6" fill="#052E38" />
+            <rect
+              x={Math.max(125, Math.min(485, x(r.off))) - 64}
+              y="140"
+              width="128"
+              height="27"
+              rx="6"
+              fill="#052E38"
+            />
             <text
               x={Math.max(125, Math.min(485, x(r.off)))}
               y="161"
@@ -541,9 +622,26 @@ function Chart({ r }: { r: ReturnType<typeof simulate> }) {
         )}
       </svg>
       <small>
-        ━━ 오늘　┄ 상온　│ 귀가{" "}
+        <i/>예상 잔량 <i/>상온 20°C 
         {danger.length > 0 && " · 붉은 영역은 급방전 위험"}
       </small>
     </>
   );
+}
+
+function WinterNight(){
+  return <svg className="skyline" viewBox="0 0 230 160" aria-hidden="true">
+    <circle cx="162" cy="38" r="23" fill="#ffebba"/>
+    <circle cx="152" cy="30" r="21" fill="#052e38"/>
+    {Array.from({length:33},(_,i)=><circle key={i} cx={12+i*71%218} cy={i*43%94} r={i%3===0?1.45:.75} fill="#cff4ed"/>)}
+    <path fill="#19515a" d="M0 160L78 113 106 92 122 98 184 62 199 75 230 55V160Z"/>
+    <path fill="#81bdbd" d="M151 81L184 62 199 75 182 69 173 76 174 71Z"/>
+    <g fill="#32747a"><path d="M75 152V113H96V152H103V79H121V152H153V96H168V152H197V82H230V160Z"/>
+    <path d="M138 125L142 62H139V53H143V31H145V53H149V62H146L150 125Z"/></g>
+    {[22,34,47,38,70,52,40,64].map((h,i)=><g key={i} transform={"translate("+(34+i*25)+" "+(160-h)+")"}>
+      <rect width="25" height={h} fill={i%2?"#0a404b":"#082834"}/>
+      <rect width="25" height="2" fill="#9ecfce"/>
+      {Array.from({length:Math.floor(h/10)*3},(_,j)=><rect key={j} x={4+j%3*7} y={6+Math.floor(j/3)*10} width="3" height="4" fill={(i*7+j*13)%5===0?"#ffcf81":"#26606a"}/>)}
+    </g>)}
+  </svg>
 }

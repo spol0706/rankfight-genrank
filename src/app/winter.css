@@ -97,9 +97,7 @@ input {
   flex: auto;
   justify-content: center;
 }
-button,
-[aria-current="true"] {
-  background: #09565a !important;
+button:not([aria-pressed]), [aria-current="true"] { background: #09565a !important;
   color: white !important;
   cursor: pointer;
 }
@@ -262,5 +260,151 @@ article {
   }
 }
 
-header a:first-child { white-space: nowrap; }
-.settings .cityChips { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; }
+header a:first-child {
+  white-space: nowrap;
+}
+.settings .cityChips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.quickInputs {
+  display: grid;
+  grid-template-columns: 1fr 1.55fr 1fr;
+  gap: 8px;
+}
+.quickInputs label {
+  min-width: 0;
+}
+.quickInputs select,
+.quickInputs input {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 4px;
+}
+.dashboard {
+  display: block;
+}
+.settings summary {
+  min-height: 44px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.dashboard section h1 {
+  font-size: clamp(26px, 5vw, 48px);
+}
+.dashboard section h2 {
+  margin: 4px 0;
+  font-size: 26px;
+}
+.dashboard section svg {
+  max-width: 510px;
+}
+button,
+select,
+summary {
+  min-height: 44px;
+}
+body {
+  font-variant-numeric: tabular-nums;
+}
+small {
+  font-size: 14px;
+}
+
+body{background:#f3f5f4;color:#14383b;letter-spacing:-.025em}
+header{padding:16px 0;border-color:#cbd8d5}
+header a,footer a{text-decoration:none;font-weight:650}
+header a:first-child{font-size:22px;letter-spacing:-.045em}
+header svg{color:#087560}
+main>p:first-child{color:#476360;font-size:15px;margin:22px 0 14px}
+.quickInputs{gap:18px;grid-template-columns:1fr 1.65fr 1.15fr;align-items:end;margin-bottom:18px}
+.quickInputs label{font-size:14px;color:#496461;font-weight:650;margin:0}
+.quickInputs select{background:white;border:1px solid #c9d7d4;border-radius:9px;padding:8px 10px;font-size:16px;color:#123836;font-weight:700;margin-top:5px}
+.quickInputs input{accent-color:#087961}
+.quickInputs b{color:#006b57;float:right}
+.dashboard .instrument{background:#052e38;border-radius:18px;padding:30px 32px;display:grid;grid-template-columns:46% 54%;align-content:center;margin:0;align-items:center}
+.instrument .line{grid-column:1/-1;padding-bottom:16px;border-bottom:1px solid #36565d;color:#d7e7e5;font-size:16px}
+.instrument .line b{color:#a5f4d7}
+.instrument h1{font-size:clamp(24px,2.65vw,34px)!important;letter-spacing:-.045em;margin:24px 0 8px;line-height:1.2}
+.dashboard .instrument h2{font-size:clamp(26px,3vw,38px);margin:0 0 14px;letter-spacing:-.04em;line-height:1.18}
+.instrument>p{color:#bfd4d5;font-size:14px;margin:8px 0}
+.instrument .plot{grid-column:2;grid-row:2/6;min-width:0;text-align:center}
+.instrument .plot svg{width:100%;margin:8px auto}
+.instrument small{color:#d2e4e3;font-size:14px}
+.cold,.prep{gap:10px}
+.cold button,.prep button,.settings,article{border:1px solid #d1ded9;border-radius:10px;background:white}
+.cold button:hover,.prep button:hover{border-color:#087961}
+.settings{padding:0 16px;margin-top:18px}
+.settings summary{padding:14px 0}
+.settings[open]{padding-bottom:16px}
+article{border-width:0 0 1px;border-radius:0;background:transparent;padding:16px 2px}
+article small{color:#496461}
+main>h2,.facts h2{letter-spacing:-.04em;font-size:24px}
+.facts{background:white;color:#153b3d;padding:18px 24px;border:1px solid #dde3e1;border-radius:12px}
+.facts p{border-top:1px solid #dde3e1;padding-top:12px}
+:focus-visible{outline:3px solid #bf7018;outline-offset:3px}
+@media(max-width:800px){
+.dashboard .instrument{display:block;padding:16px}
+.instrument .line{padding-bottom:10px;font-size:14px}
+.instrument h1{margin:14px 0 5px;font-size:26px!important}
+.dashboard .instrument h2{font-size:30px;margin-bottom:6px}
+.quickInputs{gap:7px;margin-bottom:12px;align-items:start;grid-template-columns: .85fr 1.45fr 1fr}
+.quickInputs select{font-size:14px;padding:5px}
+.quickInputs b{float:none}
+header a:first-child{font-size:17px}
+header{gap:6px;font-size:14px}
+main>p:first-child{font-size:14px;margin:12px 0}
+.instrument small{font-size:13px}
+.facts{padding:14px}
+}
+.quickInputs svg,.dashboard svg.lucide{display:inline-block;width:auto;vertical-align:-3px;margin:0 4px 0 0}
+main>p:first-child{font-size:clamp(18px,2vw,24px);font-weight:750;letter-spacing:-.05em;color:#103639}
+.dashboard .dial{--signal:#88ffd3;display:grid;grid-template-columns:46% 54%;padding:0;overflow:hidden;border-radius:20px;color:white;font-variant-numeric:tabular-nums}
+.dial[data-state=low]{--signal:#ff9489}
+.dial[data-state=warn]{--signal:#ffd07a}
+.reading{position:relative;isolation:isolate;padding:32px 0 42px 32px}
+.dashboard .skyline{position:absolute;width:45%;bottom:0;right:0;margin:0;z-index:-1}
+.weather{display:flex;align-items:center;font-size:16px;font-weight:700}
+.weather strong{margin-left:8px}
+.weather span{font-size:13px;color:#adcece;margin-left:12px;font-weight:500}
+.dashboard .reading h1{font-size:clamp(21px,2.1vw,28px);color:var(--signal);letter-spacing:-.055em;margin:24px 0 0;line-height:1.3}
+.digits{display:flex;align-items:baseline;font:700 clamp(66px,7vw,95px)/1.15 Arial,sans-serif;letter-spacing:-.06em}
+.digits span{font:600 15px system-ui;letter-spacing:-.03em;margin-left:10px}
+.marginTime{font-size:17px;color:var(--signal);font-weight:700}
+.reading p{font-size:13px;color:#c4dedd;margin:5px 0 0}
+.dial .plot{align-self:center;text-align:center;padding:14px 22px 14px 0}
+.dial .plot svg{margin:0 auto;font-variant-numeric:tabular-nums}
+.plot small{font-size:13px;color:#d2e8e6}
+.plot i{display:inline-block;width:18px;vertical-align:4px;margin:0 6px;border-top:3px solid #70ffca}
+.plot i+i{border-top:2px dashed #cedadc;margin-left:15px}
+.dashboard .cold button,.dashboard .prep button{color:#134445;background:#fff;border:1px solid #c7d8d6;display:flex;align-items:center;justify-content:center;gap:4px}
+.dashboard .prep svg{border-radius:50%;background:#e6efed;color:#748f8b}
+.dashboard .cold button:hover,.dashboard .prep button:hover{border-color:#006154}
+.dashboard button[aria-pressed=true]{background:#075355;color:white}
+.dashboard .prep button[aria-pressed=true] svg{background:#87ffd2;color:#064942}
+@media(max-width:960px){
+.dashboard .skyline{width:37%}
+.reading{padding-left:20px}
+}
+@media(max-width:800px){
+.dashboard .dial{display:block;border-radius:16px}
+.reading{padding:18px 0 18px 18px;border-bottom:1px solid #24505a}
+.dashboard .reading h1{margin-top:14px}
+.dashboard .skyline{width:min(42%,210px)}
+.dial .plot{padding:6px 12px 12px}
+.digits{font-size:60px}
+.digits span{font-size:13px}
+.reading p{font-size:12px}
+.marginTime{font-size:15px}
+.dashboard .prep button,.dashboard .cold button{font-size:13px;padding:4px;gap:1px}
+.quickInputs svg{display:none}
+.cold,.prep{gap:6px}
+}
+@media(max-width:365px){.dashboard .skyline{width:27%}.dashboard .prep svg{display:none}}
+
+.dashboard .prep button[aria-pressed=false] svg{background:white;border:1.5px solid #779794;color:transparent}
+.dashboard .cold button[aria-pressed=false]{background:#e5efef;border-color:#cadcdb}
+.quickInputs select{text-overflow:ellipsis}
