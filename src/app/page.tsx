@@ -50,7 +50,7 @@ export default async function Home({
           </small>
           <small>
             측정 주차 {week} ·{" "}
-            <a href={original("e", r.slug)}>GenRank 원문 ↗</a>
+            <a href={original("e", r.slug)} target="_blank" rel="noopener noreferrer">GenRank 원문 ↗</a>
           </small>
         </article>
       ))}

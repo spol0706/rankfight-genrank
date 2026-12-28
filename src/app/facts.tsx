@@ -18,13 +18,13 @@ export async function Facts({
       low = models.at(-1),
       sources = concentration(p.sources).slice(0, 2),
       selected = rows.find((b) => b.id === id),
-      other = rows.find((b) => b.id !== id);
+      other = rows.find((b) => b.rank === 1 && b.id !== id);
     return (
       <section className="facts">
         <h2>AI 추천 실측 리포트</h2>
         <p>
           {p.entity.name} · 측정 주차 {week} ·{" "}
-          <a href={original("e", p.entity.slug)}>GenRank 원문 ↗</a>
+          <a href={original("e", p.entity.slug)} target="_blank" rel="noopener noreferrer">GenRank 원문 ↗</a>
         </p>
         {top && low && models.length > 1 ? (
           <p>

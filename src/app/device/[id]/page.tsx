@@ -60,7 +60,7 @@ export default async function Page({ params }: Props) {
         <Facts id={p.entity.id} rows={data.rows} week={week} />
         <p>
           측정 주차 {week} ·{" "}
-          <a href={original("e", p.entity.slug)}>GenRank.com 원문 ↗</a>
+          <a href={original("e", p.entity.slug)} target="_blank" rel="noopener noreferrer">GenRank 원문 ↗</a>
         </p>
         <a
           className="chip"
@@ -73,7 +73,7 @@ export default async function Page({ params }: Props) {
           (["seoul", "daegu", "busan", "gangneung", "jeju"] as const).map(
             async (s, i) => {
               const w = await weather(s);
-              if (!w.live)
+              if (!w.temps.length)
                 return (
                   <article key={s}>
                     <a href={"/city/" + s}>기온 조회 재시도</a>

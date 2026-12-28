@@ -161,12 +161,6 @@ export function Clock({
     } catch {}
   }, [p, city, item?.id, tab?.key, now]);
   const [checks, toggle] = useState<number[]>([]);
-  if (!w.live)
-    return (
-      <aside>
-        실시간 기온을 불러오지 못했습니다. <a href="">다시 불러오기</a>
-      </aside>
-    );
   const r = simulate(
       { ...p, usage: p.usage / (1 + checks.length * 0.06) },
       w.temps,
@@ -175,7 +169,7 @@ export function Clock({
     cityName = cities[city][0],
     temp = p.manual ?? w.temp,
     unit = p.kind === "전기차" ? "km" : p.kind === "보조배터리" ? "회" : "시간";
-  const ready = w.live || p.manual !== null;
+  const ready = w.temps.length === 24 || p.manual !== null;
   const headline = clock(r.start + r.off) + " 꺼짐 예상";
   async function image(copy: boolean) {
     const c = document.createElement("canvas");
@@ -212,7 +206,8 @@ export function Clock({
   }
   return (
     <>
-      <p>오늘 기온에 내 배터리, 집에 갈 때까지 버틸까?</p>
+      <p>영하 출퇴근·등굣길, 보조배터리 없이 버틸지 10초 만에 확인</p>
+      {!w.live && <aside>직전 실제 예보 사용 ({new Date(Date.parse(w.fetchedAt)+32400000).toISOString().slice(5,16).replace("-","/").replace("T"," ")} 기준) · <a href={"?city="+city}>재시도</a></aside>}
       <div className="quickInputs">
         <label>
           <MapPin size={15}/> 도시
@@ -272,7 +267,7 @@ export function Clock({
         <div>
           <section className="dial" data-state={r.left <= 0 ? "low" : r.left < 30 ? "warn" : "ok"}>
             <div className="reading">
-              <div className="weather"><MapPin size={16}/>{cityName} {ready && <strong>{temp}°C</strong>}<span>{p.manual !== null ? "수동 설정" : w.live ? "실시간 예보" : "조회 실패"}</span></div>
+              <div className="weather"><MapPin size={16}/>{cityName} {ready && <strong>{temp}°C</strong>}<span>{p.manual !== null ? "수동 설정" : w.live ? "실시간 예보" : "저장 예보"}</span></div>
               {ready && now ? <>
                 <h1>{r.left >= 30 ? "귀가까지 충분" : "보조배터리 챙기세요"}</h1>
                 <div className="digits">{clock(r.start+r.off)}<span>꺼짐 예상</span></div>
@@ -290,7 +285,10 @@ export function Clock({
               </button>
             ))}
           </div>
-          <h2>외출 준비</h2>
+          <button onClick={() => alarm(now, r.off)}>
+        꺼지기 45분 전 알람 (.ics)
+      </button>
+          <h2>외출 준비 체크리스트</h2>
           <div className="prep">
             {["안주머니 보관", "저전력 모드", "출발 전 완충"].map((s, i) => (
               <button
@@ -349,7 +347,7 @@ export function Clock({
 
           <p>
             측정 주차 {week || "조회 지연"} ·{" "}
-            <a href={original("c", tab?.key || "")}>GenRank.com 원문 ↗</a> ·{" "}
+            <a href={original("c", tab?.key || "")} target="_blank" rel="noopener noreferrer">GenRank.com 원문 ↗</a> ·{" "}
             <a href="https://open-meteo.com/">Open-Meteo ↗</a>
           </p>
           <div className="fields">
@@ -426,7 +424,7 @@ export function Clock({
               onChange={(e) => change({ manual: +e.target.value })}
             />
           </label>
-          {w.live && p.manual !== null && (
+          {p.manual !== null && (
             <button onClick={() => change({ manual: null })}>
               실시간 예보로 복원
             </button>
@@ -442,9 +440,7 @@ export function Clock({
         </details>
       </div>
       <h2>알림과 공유</h2>
-      <button onClick={() => alarm(now, r.off)}>
-        꺼지기 45분 전 알람 (.ics)
-      </button>
+      
       <button
         onClick={() => {
           try {
