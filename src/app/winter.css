@@ -421,3 +421,4 @@ main>p:first-child{font-size:clamp(18px,2vw,24px);font-weight:750;letter-spacing
 
 @media(max-width:999px){.dashboard>div:first-child{display:flex;flex-direction:column}.dashboard .facts{order:10}.dashboard .dial{width:100%}}
 @media(min-width:1000px){.dashboard>div:first-child>section.facts{grid-column:2;grid-row:3/9;margin:0;font-size:14px}}@media(min-width:1000px){.dashboard>div:first-child>.facts:nth-child(3){grid-column:2;grid-row:3/9;margin:0}.dashboard .facts h2{font-size:19px}.dashboard .facts p{font-size:13px;line-height:1.35}}
+.dashboard .finding{display:block;background:#d6f5e9;color:#074639;padding:10px 12px;border-radius:8px;line-height:1.5}.dashboard .facts b{color:#124b49}.shareActions button{margin:3px 5px 3px 0;font-size:14px;padding:8px}.shareActions h2{margin:12px 0 5px}.shareActions p:empty{display:none}@media(min-width:1000px){.dashboard>div:first-child>.shareActions{grid-column:1;grid-row:8}}

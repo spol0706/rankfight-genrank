@@ -318,10 +318,32 @@ export function Clock({
           <small>
             보수적 추정 · 선택당 사용 시간 6% 연장 · 저장 시 기본 조건 적용
           </small>
+          <section className="shareActions"><h2>알림과 공유</h2>
+      
+      <button
+        onClick={() => {
+          try {
+            localStorage.setItem(
+              "winter1",
+              JSON.stringify(
+                [{ p, off: r.off, date: now }, ...read()].slice(0, 30),
+              ),
+            );
+            say("저장 완료");
+          } catch {
+            say("저장 공간 확인 필요");
+          }
+        }}
+      >
+        내 조합 저장
+      </button>
+      <button onClick={() => image(true)}>이미지 복사</button>
+      <button onClick={() => image(false)}>카드 저장</button>
+      <p role="status">{msg}</p></section>
         </div>
 
           <p>{saved && "기기·건강도 자동 저장됨 · "}새 측정 주차마다 AI 추천 격차를 갱신합니다.</p>
-          {mornings.length===2 && <p>아침 6~9시 최저기온 기준 · 오늘 {mornings[0].degree}°C에서 {mornings[0].minutes}분 → 내일 {mornings[1].degree}°C에서 {mornings[1].minutes}분</p>}
+          {mornings.length===2 && <p>아침 6~9시 최저기온 기준 · 오늘 {mornings[0].degree}°C에서 {Math.round(mornings[0].minutes)}분 → 내일 {mornings[1].degree}°C에서 {Math.round(mornings[1].minutes)}분</p>}
           <details className="settings">
           <summary>세부 조건 조정</summary>
           <div className="chips cityChips">
@@ -451,28 +473,7 @@ export function Clock({
           </p>
         </details>
       </div>
-      <h2>알림과 공유</h2>
       
-      <button
-        onClick={() => {
-          try {
-            localStorage.setItem(
-              "winter1",
-              JSON.stringify(
-                [{ p, off: r.off, date: now }, ...read()].slice(0, 30),
-              ),
-            );
-            say("저장 완료");
-          } catch {
-            say("저장 공간 확인 필요");
-          }
-        }}
-      >
-        내 조합 저장
-      </button>
-      <button onClick={() => image(true)}>이미지 복사</button>
-      <button onClick={() => image(false)}>카드 저장</button>
-      <p role="status">{msg}</p>
     </>
   );
 }
