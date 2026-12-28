@@ -1,5 +1,6 @@
 "use client";
 import { Snowflake, Check, MapPin, Smartphone, BatteryMedium } from "lucide-react";
+import {Freeze} from "./freeze";
 import { useState, useEffect } from "react";
 import {
   simulate,
@@ -213,9 +214,7 @@ export function Clock({
   }
   return (
     <>
-      <p>영하 출근·등교 10분 전, 보조배터리 챙길까?</p>
-      {!w.live && <aside>직전 실제 예보 사용 ({new Date(Date.parse(w.fetchedAt)+32400000).toISOString().slice(5,16).replace("-","/").replace("T"," ")} 기준) · <a href={"?city="+city}>재시도</a></aside>}
-      <div className="quickInputs">
+      <Freeze checks={checks} onToggle={i=>toggle(checks.includes(i)?checks.filter(n=>n!==i):[...checks,i])} plan={p} temps={w.temps} degree={temp} city={cityName} controls={<div className="quickInputs">
         <label>
           <MapPin size={15}/> 도시
           <select
@@ -269,7 +268,9 @@ export function Clock({
             onChange={(e) => change({ power: +e.target.value })}
           />
         </label>
-      </div>
+      </div>}/>
+      <div id="model-report">{report}</div><p id="conditions">영하 출근·등교 10분 전, 보조배터리 챙길까?</p>
+      {!w.live && <aside>직전 실제 예보 사용 ({new Date(Date.parse(w.fetchedAt)+32400000).toISOString().slice(5,16).replace("-","/").replace("T"," ")} 기준) · <a href={"?city="+city}>재시도</a></aside>}
       <div className="dashboard">
         <div>
           <section className="dial" data-state={r.left <= 0 ? "low" : r.left < 30 ? "warn" : "ok"}>
@@ -286,7 +287,7 @@ export function Clock({
             {ready && now && <div className="plot"><Chart r={r}/></div>}
           </section>
           {item && <div className="verdictLine"><strong>{item.name} · AI 추천 {item.rank}위 {item.counts && "· 4주 언급 "+item.counts+"회"} · {clock(r.start+r.off)} 꺼짐 예상</strong><small>{week} 측정 · <a href={original("e",item.slug)} target="_blank" rel="noopener noreferrer">GenRank 원문 ↗</a></small></div>}
-          {report}
+
           <div className="cold">
             {[-5, -10].map((t) => (
               <button key={t} aria-pressed={p.manual===t} onClick={() => change({ manual: t })}>
