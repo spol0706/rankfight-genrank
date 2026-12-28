@@ -80,7 +80,7 @@ body:has(.freeze) header{position:absolute;z-index:4;top:0;left:50%;transform:tr
 .freeze.still .rescue{position:relative;width:90%;left:5%;padding:24px 0}
 .freeze.still{height:auto}.freeze.still .scene{display:flex;flex-direction:column;height:auto;padding-top:100px}.freeze.still .handset,.freeze.still .timeWall,.freeze.still .quickInputs,.freeze.still .forecast{position:relative;inset:auto}.freeze.still .timeWall{font-size:18vw;gap:0}.freeze.still .timeWall em{display:block}.freeze.still .departure,.freeze.still .staticCurve{display:none}
 #model-report .facts{background:transparent;border:0;border-radius:0;padding:60px 0;color:#092c50}
-#model-report .finding{display:block;font-size:clamp(24px,3.8vw,54px);letter-spacing:-.06em;line-height:1.25;word-break:keep-all;color:#092c50}
+#model-report .finding{display:block;font-size:16px;letter-spacing:-.06em;line-height:1.25;word-break:keep-all;color:#092c50}
 .modelLines>div{display:grid;grid-template-columns:1fr 1.5fr 1fr 80px;gap:12px;align-items:center;padding:18px 0;border-top:1px solid #9eb7c7}
 .modelLines strong{color:#092c50}.modelLines meter{width:100%;height:14px}.modelLines meter::-webkit-meter-optimum-value{background:#186598}
 #model-report summary{cursor:pointer;padding:16px 0}
