@@ -1,4 +1,4 @@
-import {useEffect,useRef} from "react";
+import {useLayoutEffect,useRef} from "react";
 import {simulate,clock,type Plan} from "@/lib/battery-model";
 import {gsap} from "gsap";
 import {ScrollTrigger} from "gsap/ScrollTrigger";
@@ -14,14 +14,14 @@ export function Freeze({plan,baseline:preview,result:rescued,degree,city,control
  const current=useRef({preview,degree,checks,rescued});
  current.current={preview,degree,checks,rescued};
  const refresh=useRef(()=>{});
- useEffect(()=>{refresh.current()},[plan,degree,checks,preview,rescued]);
- useEffect(()=>{
+ useLayoutEffect(()=>{refresh.current()},[plan,degree,checks,preview,rescued]);
+ useLayoutEffect(()=>{
  const el=root.current!;
  const canvas=el.querySelector("canvas")!;
  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
  let gl:WebGL2RenderingContext|null=null;
- if(!reduced)try{gl=canvas.getContext("webgl2",{alpha:true,antialias:true})}catch{gl=null}
- function fallback(){el.classList.add("still");el.dataset.phase="ride";canvas.style.display="none";el.querySelector(".level")!.textContent=current.current.preview.curve[0].remaining+"%";el.querySelector(".hour")!.textContent=clock(current.current.preview.start);el.style.setProperty("--charge",current.current.preview.curve[0].remaining+"%");el.style.setProperty("--travel","0")}
+ if(!reduced)try{gl=canvas.getContext("webgl2",{alpha:true,antialias:true,preserveDrawingBuffer:true})}catch{gl=null}
+ function fallback(){el.dataset.rendered="static";el.classList.add("still");el.dataset.phase="ride";canvas.style.display="none";el.querySelector(".level")!.textContent=current.current.preview.curve[0].remaining+"%";el.querySelector(".hour")!.textContent=clock(current.current.preview.start);el.style.setProperty("--charge",current.current.preview.curve[0].remaining+"%");el.style.setProperty("--travel","0")}
  if(!gl){fallback();refresh.current=fallback;return ()=>{refresh.current=()=>{}}}
  gsap.registerPlugin(ScrollTrigger);
  let renderer:THREE.WebGLRenderer;
@@ -43,7 +43,7 @@ export function Freeze({plan,baseline:preview,result:rescued,degree,city,control
  const reflection=pmrem.fromScene(studio,0,.1,10,{size:256});
  scene.environment=reflection.texture;
  pmrem.dispose();panel.dispose();light.dispose();
- const phone=new THREE.Group();scene.add(phone);
+ const phone=new THREE.Group();phone.rotation.set(.06,-.14,0);scene.add(phone);
  const shell=new THREE.Mesh(new RoundedBoxGeometry(1.52,3.1,.19,6,.16),new THREE.MeshStandardMaterial({color:0x8394a5,metalness:.55,roughness:.3}));
  phone.add(shell);
  const rim=new THREE.Mesh(new RoundedBoxGeometry(1.49,3.07,.09,7,.045),new THREE.MeshBasicMaterial({color:0x040e1c}));
@@ -72,7 +72,7 @@ export function Freeze({plan,baseline:preview,result:rescued,degree,city,control
  col+=.10*smoothstep(.28,.53,v.x-v.y);
  gl_FragColor=vec4(mix(col,vec3(.863,.933,1.),a)+vec3(.07)*smoothstep(.94,1.,edge),1.);}`});
  const screen=new THREE.Mesh(new RoundedBoxGeometry(1.44,3.02,.05,6,.025),ice);screen.position.z=.12;phone.add(screen);
- const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw()};
+ const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();draw()};
  const rig={progress:0};
  let progress=0,frame=0,last=0,stopped=false;
  function tick(ms:number){
@@ -102,6 +102,7 @@ export function Freeze({plan,baseline:preview,result:rescued,degree,city,control
  phone.position.y=-.035*Math.sin(Math.PI*travel);
  ice.uniforms.frost.value=Math.min(1,travel*Math.max(.15,1-t/20)*1.35)*(progress>=.81?1-current.current.checks.length/3:1);
  renderer.render(scene,camera);
+ if(!el.dataset.rendered)el.dataset.rendered="true";
  }
  resize();refresh.current=draw;
  const observer=new ResizeObserver(resize);observer.observe(canvas);

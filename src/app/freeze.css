@@ -101,3 +101,38 @@ body:has(.freeze) main>*:not(.freeze){width:min(94%,1080px);margin-inline:auto}
 @media(max-width:999px){.dashboard #model-report{order:5}.dashboard{display:flex;flex-direction:column}.dashboard>*{min-width:0;width:100%}}
 @media(min-width:851px){.freeze:not(.still) .scene .timeWall{display:grid;grid-template-columns:1fr min(36svh,28vw) 1fr;gap:0;width:98%;font-size:min(27vw,43svh);letter-spacing:0}.freeze:not(.still) .timeWall b{letter-spacing:-.065em;text-align:center;padding-right:.065em}.freeze:not(.still) .timeWall b:last-child{grid-column:3}.freeze:not(.still) .timeWall span{left:4%}}.freeze .scene .glass .level{font-variant-numeric:tabular-nums}.freeze .scene .glass .hour{font-weight:700}
 @media(min-width:851px){.freeze:not(.still) .scene .timeWall{font-size:min(24vw,39svh);width:96%}}
+body:has(main .freeze),body:has(.freeze) main,main>.freeze,.freeze>.scene {
+  width:100%;
+  max-width:none;
+  min-width:0;
+  margin-inline:0;
+  padding-inline:0;
+}
+body:has(.freeze) :is(header,footer){max-width:1280px;width:94%;margin-inline:auto}
+body:has(.freeze) main>.dashboard {
+  width:94%;
+  max-width:1240px;
+  margin-inline:auto;
+}
+.dashboard #model-report,.dashboard #model-report .facts,.dashboard .reading {
+  min-width:0;
+  width:100%;
+  max-width:none;
+}
+.dashboard .digits{white-space:nowrap;flex-wrap:nowrap;font-variant-numeric:tabular-nums}
+.dashboard .digits span{flex-shrink:0}
+@media(min-width:1000px){
+  .dashboard .reading .digits{font-size:clamp(42px,4.2vw,58px)}
+  .dashboard .digits span{font-size:13px;margin-left:5px}
+  .dashboard .dial{padding-inline:20px}
+}
+.freeze .scene .handset canvas{display:block;opacity:1;transform:none}
+.freeze:not([data-rendered]) .handset::before{
+  content:"";position:absolute;inset:8% 17%;border-radius:10% / 5%;
+  background:radial-gradient(ellipse at 50% 70%,#205581,#030e22 74%);
+  box-shadow:0 0 0 4px #081423,0 0 0 6px #859ead;
+}
+.freeze .scene .glass .island{background:#000;opacity:1}
+@media(min-width:851px){
+  .freeze:not(.still) .scene .timeWall{grid-template-columns:minmax(0,1fr) min(36svh,28vw) minmax(0,1fr);font-size:min(23vw,39svh)}
+}
