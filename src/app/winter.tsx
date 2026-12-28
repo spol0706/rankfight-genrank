@@ -41,6 +41,7 @@ function alarm(date: number, minutes: number) {
             "DTSTAMP:" + stamp(Date.now()),
             "DTSTART:" + stamp(date + (minutes - 45) * 60000),
             "DURATION:PT5M",
+            "DESCRIPTION:예상 방전 시각 "+clock(Math.floor((date+32400000)/60000)%1440+minutes),
             "SUMMARY:예상 방전 45분 전 충전 확인",
             "BEGIN:VALARM",
             "ACTION:DISPLAY",
@@ -166,6 +167,7 @@ export function Clock({
   }, [p, city, item?.id, tab?.key, now]);
   const [saved,setSaved]=useState(false);
   const [checks, toggle] = useState<number[]>([]);
+  const baseline = simulate(p,w.temps,now);
   const r = simulate(
       { ...p, usage: p.usage / (1 + checks.length * 0.06) },
       w.temps,
@@ -214,7 +216,7 @@ export function Clock({
   }
   return (
     <>
-      <Freeze checks={checks} onToggle={i=>toggle(checks.includes(i)?checks.filter(n=>n!==i):[...checks,i])} plan={p} temps={w.temps} degree={temp} city={cityName} controls={<div className="quickInputs">
+      <Freeze baseline={baseline} result={r} checks={checks} onToggle={i=>toggle(checks.includes(i)?checks.filter(n=>n!==i):[...checks,i])} plan={p} degree={temp} city={cityName} controls={<div className="quickInputs">
         <label>
           <MapPin size={15}/> 도시
           <select
@@ -269,9 +271,9 @@ export function Clock({
           />
         </label>
       </div>}/>
-      <div id="model-report">{report}</div><p id="conditions">영하 출근·등교 10분 전, 보조배터리 챙길까?</p>
+      <p id="conditions">영하 출근·등교 10분 전, 보조배터리 챙길까?</p>
       {!w.live && <aside>직전 실제 예보 사용 ({new Date(Date.parse(w.fetchedAt)+32400000).toISOString().slice(5,16).replace("-","/").replace("T"," ")} 기준) · <a href={"?city="+city}>재시도</a></aside>}
-      <div className="dashboard">
+      <div className="dashboard"><div id="model-report">{report}</div>
         <div>
           <section className="dial" data-state={r.left <= 0 ? "low" : r.left < 30 ? "warn" : "ok"}>
             <div className="reading">
@@ -286,7 +288,7 @@ export function Clock({
             </div>
             {ready && now && <div className="plot"><Chart r={r}/></div>}
           </section>
-          {item && <div className="verdictLine"><strong>{item.name} · AI 추천 {item.rank}위 {item.counts && "· 4주 언급 "+item.counts+"회"} · {clock(r.start+r.off)} 꺼짐 예상</strong><small>{week} 측정 · <a href={original("e",item.slug)} target="_blank" rel="noopener noreferrer">GenRank 원문 ↗</a></small></div>}
+          {item && <div className="verdictLine"><strong>{item.name} · AI 추천 {item.rank}위 {item.counts && "· 4주 언급 "+item.counts+"회"} · 상온 대비 {r.loss}분 단축</strong><small>{week} 측정 · <a href={original("e",item.slug)} target="_blank" rel="noopener noreferrer">GenRank 원문 ↗</a></small></div>}
 
           <div className="cold">
             {[-5, -10].map((t) => (
@@ -295,30 +297,9 @@ export function Clock({
               </button>
             ))}
           </div>
-          <button onClick={() => alarm(now, r.off)}>
+          <button onClick={() => alarm(Math.floor(now/60000)*60000, Math.round(r.off))}>
         꺼지기 45분 전 알람 (.ics)
       </button>
-          <h2>외출 준비 체크리스트</h2>
-          <div className="prep">
-            {["안주머니 보관", "저전력 모드", "출발 전 완충"].map((s, i) => (
-              <button
-                key={s}
-                aria-pressed={checks.includes(i)}
-                onClick={() =>
-                  toggle(
-                    checks.includes(i)
-                      ? checks.filter((n) => n !== i)
-                      : [...checks, i],
-                  )
-                }
-              >
-                <Check size={16}/>{s}
-              </button>
-            ))}
-          </div>
-          <small>
-            보수적 추정 · 선택당 사용 시간 6% 연장 · 저장 시 기본 조건 적용
-          </small>
           <section className="shareActions"><h2>알림과 공유</h2>
       
       <button
@@ -533,7 +514,7 @@ export function Saved() {
   );
 }
 function Chart({ r }: { r: ReturnType<typeof simulate> }) {
-  const limit = Math.ceil(Math.min(r.end + 60, Math.max(r.off + 120, 360)));
+  const limit = Math.ceil(Math.max(r.off + 60, Math.min(r.end + 60, 360)));
   const x = (i: number) => 52 + (490 * i) / limit;
   const visible = r.curve.slice(0, limit + 1);
   const danger = visible.filter((v) => v.risk);
@@ -618,7 +599,7 @@ function Chart({ r }: { r: ReturnType<typeof simulate> }) {
               textAnchor="middle"
               fill="#ffb0aa"
             >
-              {clock((r.start + r.off) % 1440)} 꺼짐
+              {clock(r.start + r.off)} 꺼짐
             </text>
           </g>
         )}

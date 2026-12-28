@@ -1,6 +1,6 @@
 body:has(.freeze){background:#edf5fa}
 body:has(.freeze) header{position:absolute;z-index:4;top:0;left:50%;transform:translateX(-50%);width:94%;color:#092b49;border:0}
-.freeze{width:100vw;margin-left:calc(50% - 50vw);height:250svh;color:#082c50}
+.freeze{width:100%;margin:0;height:250svh;color:#082c50}
 .scene{height:100svh;position:sticky;top:0;overflow:hidden;display:grid;place-items:center}
 .timeWall{font:900 min(34vw,53svh)/1 Arial;text-align:center;letter-spacing:-.085em;padding-right:.085em;transform:translateY(calc(-55% * var(--travel,0))) scale(calc(1 - var(--travel,0)*.67));opacity:calc(1 - var(--travel,0)*.78)}
 .timeWall span{display:block;letter-spacing:-.04em;font:800 20px system-ui}
@@ -86,3 +86,18 @@ body:has(.freeze) header{position:absolute;z-index:4;top:0;left:50%;transform:tr
 #model-report summary{cursor:pointer;padding:16px 0}
 @media(max-width:850px){.freeze[data-phase=rescue] .handset{top:5%;height:35svh;left:50%;transform:translateX(-50%)}.freeze[data-phase=rescue] .rescue{left:5%;width:90%;top:43%;gap:6px;text-align:center}.freeze .rescue strong{font-size:9vw}.freeze .rescue button{font-size:12px;padding:6px}.freeze .rescue p{margin:4px}.modelLines>div{grid-template-columns:1fr auto;font-size:14px;gap:6px}.modelLines strong{max-width:46vw}.freeze .night h2{font-size:6vw}}
 .freeze .scene .rescue button[aria-pressed=true]{background:#062947!important;color:white}.freeze .scene .rescue button[aria-pressed=false]{color:#092c50}.freeze .scene .night h2{color:white}.freeze .scene .night p{color:#bdd6ef}.freeze .scene .rescue{z-index:3}.freeze .scene .rescue button{cursor:grab}.freeze .scene .rescue button:active{cursor:grabbing}
+html,body{overflow-x:clip}
+body:has(.freeze) main{width:100%;max-width:none;padding:0;margin:0 auto}
+body:has(.freeze) main>*:not(.freeze){width:min(94%,1080px);margin-inline:auto}
+.freeze .handset canvas{pointer-events:none}
+.freeze .scene .glass{transform:none;color:white}
+.freeze .scene .glass .hour,.freeze .scene .glass .level{color:#fff;text-shadow:0 1px 8px #031527}
+.freeze.still .glass{box-shadow:inset 0 0 22px #dceeff,0 0 0 5px #142230;background:radial-gradient(ellipse,#05223f 45%,#6995b7 95%)}
+.freeze .rescue button{white-space:normal;min-height:44px}
+.dashboard .shareActions{background:white!important;border:1px solid #c5d5df;color:#092c50;padding:15px}
+.dashboard .shareActions button:not(:first-of-type){background:white!important;color:#093557!important;border:1px solid #aec4d5}
+.dashboard .shareActions h2{color:#092c50;margin-top:0}
+@media(min-width:1000px){body:has(.freeze) .dashboard{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:22px}.dashboard #model-report{grid-column:2;grid-row:1;min-width:0}.dashboard>div:nth-child(2){grid-row:1;grid-column:1;min-width:0}.dashboard #model-report .facts{padding:12px 0}.dashboard .modelLines>div{grid-template-columns:1fr auto;overflow-wrap:anywhere}.dashboard .modelLines strong{max-width:220px}}
+@media(max-width:999px){.dashboard #model-report{order:5}.dashboard{display:flex;flex-direction:column}.dashboard>*{min-width:0;width:100%}}
+@media(min-width:851px){.freeze:not(.still) .scene .timeWall{display:grid;grid-template-columns:1fr min(36svh,28vw) 1fr;gap:0;width:98%;font-size:min(27vw,43svh);letter-spacing:0}.freeze:not(.still) .timeWall b{letter-spacing:-.065em;text-align:center;padding-right:.065em}.freeze:not(.still) .timeWall b:last-child{grid-column:3}.freeze:not(.still) .timeWall span{left:4%}}.freeze .scene .glass .level{font-variant-numeric:tabular-nums}.freeze .scene .glass .hour{font-weight:700}
+@media(min-width:851px){.freeze:not(.still) .scene .timeWall{font-size:min(24vw,39svh);width:96%}}
