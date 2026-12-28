@@ -20,7 +20,7 @@ export default async function Home({
   const { rows, tabs, tab, week, issue, warning } = data;
   return (
     <>
-      <Clock
+      <Clock report={rows.length ? <Facts id={id || rows[0].id} week={week} rows={rows}/> : null}
         initialTime={Date.now()}
         key={slug + c}
         city={slug}
@@ -28,9 +28,6 @@ export default async function Home({
         data={data}
         id={id}
       />
-      {(id || rows[0]?.id) && (
-        <Facts id={id || rows[0].id} week={week} rows={rows} />
-      )}
       <h2>AI 추천 기기와 브랜드</h2>
       {(issue || warning) && (
         <p>

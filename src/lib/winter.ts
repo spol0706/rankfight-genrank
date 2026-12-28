@@ -18,12 +18,12 @@ export async function weather(city: keyof typeof cities) {
         lat +
         "&longitude=" +
         lon +
-        "&current=temperature_2m,apparent_temperature,wind_speed_10m&hourly=temperature_2m&timezone=Asia%2FSeoul&forecast_days=1",
+        "&current=temperature_2m,apparent_temperature,wind_speed_10m&hourly=temperature_2m&timezone=Asia%2FSeoul&forecast_days=2",
       { cache:"no-store", signal: AbortSignal.timeout(5000) },
     );
     if (!r.ok) throw Error();
     const d = await r.json(),
-      temps: number[] = d.hourly.temperature_2m;
+      temps: number[] = d.hourly.temperature_2m.slice(0,24);
     if (
       temps.length !== 24 ||
       !temps.every(Number.isFinite) ||
@@ -32,7 +32,9 @@ export async function weather(city: keyof typeof cities) {
         new Date(Date.now() + 32400000).toISOString().slice(0, 10)
     )
       throw Error();
-    const result={temps,temp:d.current.temperature_2m as number,live:true,fetchedAt:new Date().toISOString()};
+    const mornings=[0,24].map(offset=>d.hourly.temperature_2m.slice(offset+6,offset+10));
+    const morningMin=mornings.every(hours=>hours.length===4 && hours.every(Number.isFinite)) ? mornings.map(hours=>Math.min(...hours)) : undefined;
+    const result={morningMin,temps,temp:d.current.temperature_2m as number,live:true,fetchedAt:new Date().toISOString()};
     memory.set(city,result);
     const tmp=file+crypto.randomUUID();
     try { await writeFile(tmp,JSON.stringify(result)); await rename(tmp,file) } catch {}

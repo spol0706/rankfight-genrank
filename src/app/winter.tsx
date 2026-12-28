@@ -59,12 +59,14 @@ function alarm(date: number, minutes: number) {
 }
 export function Clock({
   city,
+  report,
   weather: w,
   initialTime,
   data,
   id,
 }: {
   city: Plan["city"];
+  report?: React.ReactNode;
   weather: Weather;
   initialTime: number;
   data: Awaited<ReturnType<typeof catalog>>;
@@ -155,11 +157,13 @@ export function Clock({
               pattern: { health, usage, outside, home, power },
             }),
           );
+          setSaved(true);
         } catch {}
       }, 120);
       return () => clearTimeout(timer);
     } catch {}
   }, [p, city, item?.id, tab?.key, now]);
+  const [saved,setSaved]=useState(false);
   const [checks, toggle] = useState<number[]>([]);
   const r = simulate(
       { ...p, usage: p.usage / (1 + checks.length * 0.06) },
@@ -170,6 +174,9 @@ export function Clock({
     temp = p.manual ?? w.temp,
     unit = p.kind === "전기차" ? "km" : p.kind === "보조배터리" ? "회" : "시간";
   const ready = w.temps.length === 24 || p.manual !== null;
+  const mornings = "morningMin" in w && Array.isArray(w.morningMin) && w.live ? w.morningMin.map((degree:number)=>({
+    degree, minutes:simulate({...p,manual:degree},w.temps,now).off
+  })) : [];
   const headline = clock(r.start + r.off) + " 꺼짐 예상";
   async function image(copy: boolean) {
     const c = document.createElement("canvas");
@@ -206,7 +213,7 @@ export function Clock({
   }
   return (
     <>
-      <p>영하 출퇴근·등굣길, 보조배터리 없이 버틸지 10초 만에 확인</p>
+      <p>영하 출근·등교 10분 전, 보조배터리 챙길까?</p>
       {!w.live && <aside>직전 실제 예보 사용 ({new Date(Date.parse(w.fetchedAt)+32400000).toISOString().slice(5,16).replace("-","/").replace("T"," ")} 기준) · <a href={"?city="+city}>재시도</a></aside>}
       <div className="quickInputs">
         <label>
@@ -278,6 +285,8 @@ export function Clock({
             </div>
             {ready && now && <div className="plot"><Chart r={r}/></div>}
           </section>
+          {item && <div className="verdictLine"><strong>{item.name} · AI 추천 {item.rank}위 {item.counts && "· 4주 언급 "+item.counts+"회"} · {clock(r.start+r.off)} 꺼짐 예상</strong><small>{week} 측정 · <a href={original("e",item.slug)} target="_blank" rel="noopener noreferrer">GenRank 원문 ↗</a></small></div>}
+          {report}
           <div className="cold">
             {[-5, -10].map((t) => (
               <button key={t} aria-pressed={p.manual===t} onClick={() => change({ manual: t })}>
@@ -310,7 +319,10 @@ export function Clock({
             보수적 추정 · 선택당 사용 시간 6% 연장 · 저장 시 기본 조건 적용
           </small>
         </div>
-        <details className="settings">
+
+          <p>{saved && "기기·건강도 자동 저장됨 · "}새 측정 주차마다 AI 추천 격차를 갱신합니다.</p>
+          {mornings.length===2 && <p>아침 6~9시 최저기온 기준 · 오늘 {mornings[0].degree}°C에서 {mornings[0].minutes}분 → 내일 {mornings[1].degree}°C에서 {mornings[1].minutes}분</p>}
+          <details className="settings">
           <summary>세부 조건 조정</summary>
           <div className="chips cityChips">
             {Object.entries(cities).map(([s, [n]]) => (
