@@ -1,1 +1,0 @@
-export default function Loading(){return <p className="loading">기온과 측정 주차를 확인하고 있습니다…</p>}

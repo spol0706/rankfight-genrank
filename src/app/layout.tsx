@@ -1,30 +1,8 @@
-import { BatteryWarning } from "lucide-react";
-import "pretendard/dist/web/variable/pretendardvariable.css";
-import "./winter.css";
-import { base } from "@/lib/meta";
-export const dynamic = "force-dynamic";
-export const metadata = {
-  metadataBase: new URL(base),
-  title: "배터리 1%의 배신",
-  description: "영하 출퇴근·등굣길, 보조배터리 없이 버틸지 10초 만에 확인",
-};
-export default function Layout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="ko">
-      <body>
-        <header>
-          <a href="/">
-            <BatteryWarning /> 배터리 1%의 배신
-          </a>
-          <a href="/saved">저장함</a>
-          <a href="/methodology">계산 근거</a>
-        </header>
-        <main>{children}</main>
-        <footer>
-          출처 <a href="https://www.genrank.com/ko-kr">GenRank.com ↗</a> ·
-          Open-Meteo · 기종별 실측이 아닌 추정치입니다.
-        </footer>
-      </body>
-    </html>
-  );
+import "pretendard/dist/web/variable/pretendardvariable.css"
+import "./archive.css"
+import {base} from "@/lib/meta"
+export const dynamic="force-dynamic"
+export const metadata={metadataBase:new URL(base),title:"AI가 잊어버린 해 — 내 세대와 AI 6곳의 기억 편향 지도",description:"출생연도를 고르고 열 살부터 스물아홉 살까지의 기록이 AI 추천에서 차지하는 비중을 확인하세요."}
+export default function Layout({children}:{children:React.ReactNode}){
+return <html lang="ko"><body><header><a href="/" className="mast"><i/>AI가 잊어버린 해</a><nav><a href="/">기억 연표</a><a href="/saved">보관함</a></nav></header><main>{children}</main><footer>AI가 잊어버린 해 <a href="https://www.genrank.com/ko-kr">GenRank.com ↗</a></footer></body></html>
 }

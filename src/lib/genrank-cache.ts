@@ -44,7 +44,7 @@ export async function api<T>(path: string, week = "runs"): Promise<T> {
   const key = process.env.GENRANK_API_KEY?.trim();
   if (!key)
     throw new Issue(
-      "GenRank API 키가 설정되지 않았습니다. 서버에 키를 등록하면 대결이 열립니다.",
+      "GenRank API 키가 설정되지 않았습니다. 서버에 키를 등록하면 기록이 열립니다.",
     );
   const ttl = week === "runs" ? 3600 : weekTTL;
   const id = createHash("sha256")
@@ -123,3 +123,4 @@ export async function api<T>(path: string, week = "runs"): Promise<T> {
   pending.set(id, task);
   return task;
 }
+

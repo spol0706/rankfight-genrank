@@ -1,12 +1,12 @@
 {
-  "name": "genrank-duel",
+  "name": "memory-archive",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/game.test.mjs src/lib/battery-model.test.ts"
+    "test": "node --experimental-strip-types --test tests/archive.test.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "latest",
